@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--planta:#1B45C4;--planta-fundo:#12329A;--tinta:#101C3A;--cinza:#5A6478;--concreto:#E9ECF0;--papel:#fff;--traco:#CDD3DD;--sinal:#FFD026;--certo:#08704A;--certo-claro:#E0F2EA;--atencao:#B4300F;--atencao-claro:#FBE8E2;
+:root{--planta:#1B45C4;--planta-fundo:#12329A;--tinta:#101C3A;--cinza:#5A6478;--concreto:#E9ECF0;--papel:#fff;--traco:#CDD3DD;--sinal:#FFD026;--certo:#08704A;--certo-claro:#E0F2EA;--atencao:#B4300F;--atencao-claro:#FBE8E2;--ambar:#F5B323;--ambar-claro:#FFF0C9;--ambar-tinta:#734600;
   --titulo:'Barlow Semi Condensed','Arial Narrow',sans-serif;--texto:Barlow,Arial,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--concreto);color:var(--tinta);font:400 17px/1.45 var(--texto);-webkit-font-smoothing:antialiased}
@@ -67,7 +67,8 @@ h2{font:700 23px/1.15 var(--titulo);margin-bottom:11px}
 .leitura b{font:700 23px/1.1 var(--titulo)}
 .laudo{background:var(--papel);border-radius:6px;overflow:hidden}
 .laudo .faixa{display:flex;gap:12px;align-items:center;padding:15px 18px;color:#fff;background:var(--certo)}
-.laudo.rev .faixa{background:var(--atencao)}
+.laudo.rev .faixa{background:var(--ambar);color:var(--tinta)}.laudo.falha .faixa{background:var(--atencao)}
+.laudo.rev .itens li.nao,.laudo.rev .itens li.nao span{color:var(--ambar-tinta)}
 .faixa .icone{width:29px;height:29px;stroke-width:2.6}
 .faixa b{display:block;font:700 23px/1.1 var(--titulo)}
 .faixa span{display:block;line-height:1.3}
@@ -85,6 +86,7 @@ h2{font:700 23px/1.15 var(--titulo);margin-bottom:11px}
 /* Atenção */
 .aviso{display:flex;gap:12px;padding:12px 14px;background:var(--papel);border-left:5px solid var(--atencao);margin-bottom:6px}
 .aviso .icone{color:var(--atencao);margin-top:1px}
+.aviso.amb{border-color:var(--ambar)}.aviso.amb .icone{color:var(--ambar-tinta)}
 .aviso b{display:block;font-weight:600;line-height:1.3}
 .livre{display:flex;gap:10px;align-items:center;color:var(--certo);font-weight:500}
 
@@ -130,7 +132,7 @@ table{border-collapse:collapse;width:100%;margin-top:6px;font-variant-numeric:ta
 .par{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
 .par>b{font-weight:600;line-height:1.25}
 .selo{display:inline-flex;align-items:flex-start;gap:6px;margin-top:7px;padding:3px 9px 3px 7px;border-radius:3px;background:var(--certo-claro);color:var(--certo);font-size:15px;font-weight:600;line-height:1.35}
-.selo.at{background:var(--atencao-claro);color:var(--atencao)}
+.selo.at{background:var(--atencao-claro);color:var(--atencao)}.selo.amb{background:var(--ambar-claro);color:var(--ambar-tinta)}
 .selo .icone{margin-top:2px;width:16px;height:16px;stroke-width:3}
 .termo{display:inline-flex;align-items:center;gap:7px;margin:9px 0 0;padding:0;min-height:36px;border:0;background:none;color:var(--planta);font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .termo .icone{width:19px;height:19px}
@@ -150,8 +152,8 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 28px;color:var(--cinza);fon
 </head>
 <body>
 <div class="atalhos"><div class="dentro"><p><b>Demonstração.</b> Toque para testar. Tudo roda no seu navegador e nada é gravado.</p><div class="botoes">
-<button class="envio" data-nota="n1">Simular envio da nota 1</button><button class="envio" data-nota="n2">Simular envio da nota 2</button>
-<button class="envio" data-nota="n3">Simular foto ilegível</button><button data-visao="painel">Ver painel da diretoria</button>
+<button class="envio" data-nota="n1">Simular envio da nota 1<small>Sucesso</small></button><button class="envio" data-nota="n2">Simular envio da nota 2<small>Ponto de atenção</small></button>
+<button class="envio" data-nota="n3">Simular foto ilegível<small>Falha</small></button><button data-visao="painel">Ver painel da diretoria</button>
 <button data-visao="Campo">Ver visão do campo</button><button data-visao="Fiscal">Ver visão do contábil</button></div></div></div>
 <header class="topo"><div class="dentro">
   <svg class="obra" viewBox="0 0 330 240" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">
@@ -203,6 +205,7 @@ function servicosSimulados(textos, urlDoArquivo) {
 }
 if (typeof module !== 'undefined') module.exports = servicosSimulados;
 
+const servicosDemo = servicosSimulados({"n1":"DANFE\n\nAço Forte Distribuidora Ltda\n\nNº 000001042 Série 1\n\nCNPJ 99.999.002/0001-01\nCHAVE DE ACESSO\n\n3526 1299 9990 0200 0101 5500 1000 0010 4210 0007 2946\nDESTINATÁRIO\n\nCNPJ DO DESTINATÁRIO\n\nConstrutora Horizonte (fictícia)\n\n99.999.001/0001-59\n\nDATA DA EMISSÃO\n\nPEDIDO DE COMPRA\n\nVALOR TOTAL DA NOTA\n\n18/12/2026\n\nPC-301\n\nR$ 8.450,00\n\nDESCRIÇÃO\n\nQTD\n\nUNITÁRIO\n\nTOTAL\n\nVergalhão CA-50 10 mm\n\n200\n\n38,50\n\n7.700,00\n\nArame recozido 1 kg\n\n50\n\n15,00\n\n750,00\n\nDOCUMENTO FICTÍCIO - SEM VALOR FISCAL\n\n\f","n2":"DANFE\n\nConcreto Vale Ltda\n\nNº 000000877 Série 1\n\nCNPJ 99.999.003/0001-48\nCHAVE DE ACESSO\n\n3526 1299 9990 0300 0148 5500 1000 0008 7710 0006 1395\nDESTINATÁRIO\n\nCNPJ DO DESTINATÁRIO\n\nConstrutora Horizonte (fictícia)\n\n99.999.001/0001-59\n\nDATA DA EMISSÃO\n\nPEDIDO DE COMPRA\n\nVALOR TOTAL DA NOTA\n\n19/12/2026\n\nPC-302\n\nR$ 11.160,00\n\nDESCRIÇÃO\n\nQTD\n\nUNITÁRIO\n\nTOTAL\n\nConcreto usinado FCK 25 (m3)\n\n24\n\n465,00\n\n11.160,00\n\nDOCUMENTO FICTÍCIO - SEM VALOR FISCAL\n\n\f","n3":""}, (nome) => nome.startsWith('TERMO') ? 'exemplos/termo-de-recebimento.pdf' : null);
 const servidorDemo = (function ({ PropertiesService, DriveApp, SpreadsheetApp, FormApp, ScriptApp, LockService, Session, Utilities, Drive, DocumentApp }) {
 /**
  * Regras de negócio puras: não chamam nenhum serviço do Google.
@@ -337,7 +340,9 @@ function validarNota(nota, ctx) {
   if (pedido && nota.total != null) {
     conferir('Valor igual ao do pedido', [Math.abs(dif) > 0.01 && 'Valor ' + reais(Math.abs(dif)) + (dif > 0 ? ' acima' : ' abaixo') + ' do pedido']);
   }
-  return { status: motivos.length ? 'Revisar' : 'Conferida', motivos: motivos, itens: itens };
+  // Falha: não deu para ler o documento. Revisar: leu, mas algo não bate.
+  var falha = !nota.chave && nota.total == null;
+  return { status: falha ? 'Falha' : motivos.length ? 'Revisar' : 'Conferida', motivos: motivos, itens: itens };
 }
 
 function reais(n) {
@@ -384,10 +389,10 @@ function calcularRepasses(registros, equipe) {
 /** O que cada perfil pode ver e fazer. Conferido no servidor a cada chamada. */
 var PERMISSOES = {
   'Campo': ['enviarNota', 'presenca'],
-  'Compras': ['enviarNota', 'verNotas'],
-  'Logística': ['enviarNota', 'verNotas', 'gerarTermo'],
+  'Compras': ['verNotas'],
+  'Logística': ['verNotas', 'gerarTermo'],
   'Fiscal': ['enviarNota', 'verNotas', 'excluirNota', 'verCertidoes'],
-  'Diretoria': ['enviarNota', 'presenca', 'verNotas', 'excluirNota', 'verCertidoes', 'gerarTermo', 'verRepasses', 'verPainel', 'trocarPerfil']
+  'Diretoria': ['verNotas', 'verCertidoes', 'gerarTermo', 'verRepasses', 'verPainel', 'trocarPerfil']
 };
 function pode(perfil, acao) { return (PERMISSOES[perfil] || []).indexOf(acao) >= 0; }
 
@@ -546,7 +551,7 @@ function processarNota_(blob, usuario) {
     var arquivo = pasta_(r.status === 'Conferida' ? 'PASTA_CONFERIDAS' : 'PASTA_ENTRADA').createFile(blob.setName(nome));
     gravar_('Notas', [[agora_(), nota.numero || '', fornecedor, nota.emissao || '', nota.total == null ? '' : nota.total, nota.pedido || '',
       (pedidos[nota.pedido] || {}).obra || '', r.status, r.motivos.join('; '), nome, arquivo.getUrl(), nota.chave || '', usuario, '']]);
-    if (r.status === 'Revisar') gravar_('Alertas', [[agora_(), 'Nota fiscal', 'NF ' + (nota.numero || 'ilegível') + ': ' + r.motivos.join('; ')]]);
+    if (r.status !== 'Conferida') gravar_('Alertas', [[agora_(), 'Nota fiscal', 'NF ' + (nota.numero || 'ilegível') + ': ' + r.motivos.join('; ')]]);
     return { numero: nota.numero, fornecedor: fornecedor, total: nota.total, emissao: nota.emissao, pedido: nota.pedido, status: r.status, motivos: r.motivos, itens: r.itens, contato: usuario, arquivo: nome };
   });
 }
@@ -602,12 +607,12 @@ function criarTermo_(chave, usuario) {
   });
 }
 
-/** Só sai nota em revisão. O arquivo vai para a lixeira do Drive (recuperável) e a exclusão fica registrada. */
+/** Nota conferida não sai. O arquivo vai para a lixeira do Drive (recuperável) e a exclusão fica registrada. */
 function removerNota_(link, usuario) {
   comTrava_(function () {
     var n = ler_('Notas').filter(function (x) { return x.link === link; })[0];
     if (!n) throw new Error('Esta nota já foi excluída.');
-    if (n.status !== 'Revisar') throw new Error('Nota conferida não pode ser excluída.');
+    if (n.status === 'Conferida') throw new Error('Nota conferida não pode ser excluída.');
     DriveApp.getFileById(n.link.match(/[-\w]{25,}/)[0]).setTrashed(true);
     base_().getSheetByName('Notas').deleteRow(n._linha);
     gravar_('Alertas', [[agora_(), 'Exclusão', usuario + ' excluiu a NF ' + (n.numero || 'ilegível') + ' (' + n.motivos + ')']]);
@@ -658,16 +663,19 @@ function usuario_() {
   if (!u) throw new Error('Sua conta não tem acesso ao portal. Fale com o administrador.');
   return u;
 }
-function exigir_(acao) {
+/** Quem pode trocar de perfil (a diretoria) age com as permissões do perfil que está vendo. */
+function perfilAtivo_(u, verComo) {
+  return verComo && pode(u.perfil, 'trocarPerfil') && Object.prototype.hasOwnProperty.call(PERMISSOES, verComo) ? verComo : u.perfil;
+}
+function exigir_(acao, verComo) {
   var u = usuario_();
-  if (!pode(u.perfil, acao)) throw new Error('Seu perfil não permite esta ação.');
+  if (!pode(perfilAtivo_(u, verComo), acao)) throw new Error('Seu perfil não permite esta ação.');
   return u;
 }
 
-/** Só a diretoria pode pré-visualizar a tela dos outros perfis. */
 function abrirPortal(verComo) {
   var u = usuario_();
-  var perfil = verComo && pode(u.perfil, 'trocarPerfil') && PERMISSOES[verComo] ? verComo : u.perfil;
+  var perfil = perfilAtivo_(u, verComo);
   var r = { empresa: CONFIG.empresa, nome: u.nome, perfil: perfil, podeTrocar: pode(u.perfil, 'trocarPerfil'), perfis: Object.keys(PERMISSOES), acoes: PERMISSOES[perfil] };
   if (pode(perfil, 'presenca')) r.formulario = PropertiesService.getScriptProperties().getProperty('FORMULARIO');
   if (pode(perfil, 'verNotas')) r.notas = ler_('Notas').reverse().slice(0, 30).map(function (n) {
@@ -678,19 +686,19 @@ function abrirPortal(verComo) {
   return r;
 }
 
-function enviarNota(arquivo) {
-  var u = exigir_('enviarNota');
+function enviarNota(arquivo, verComo) {
+  var u = exigir_('enviarNota', verComo);
   if (!arquivo || !arquivo.base64) throw new Error('Nenhum arquivo recebido.');
   if (arquivo.base64.length > 14e6) throw new Error('O arquivo passa de 10 MB.');
   return processarNota_(Utilities.newBlob(Utilities.base64Decode(arquivo.base64), arquivo.tipo, 'nota'), CONFIG.contatoDemonstracao || u.email);
 }
 
-function gerarTermo(chave) { return criarTermo_(chave, exigir_('gerarTermo').nome); }
+function gerarTermo(chave, verComo) { return criarTermo_(chave, exigir_('gerarTermo', verComo).nome); }
 
-function excluirNota(link) { removerNota_(String(link), exigir_('excluirNota').nome); }
+function excluirNota(link, verComo) { removerNota_(String(link), exigir_('excluirNota', verComo).nome); }
 
 return { instalar, abrirPortal, abrirPainel, enviarNota, gerarTermo, excluirNota, aoEnviarPresenca };
-})(servicosSimulados({"n1":"DANFE\n\nAço Forte Distribuidora Ltda\n\nNº 000001042 Série 1\n\nCNPJ 99.999.002/0001-01\nCHAVE DE ACESSO\n\n3526 1299 9990 0200 0101 5500 1000 0010 4210 0007 2946\nDESTINATÁRIO\n\nCNPJ DO DESTINATÁRIO\n\nConstrutora Horizonte (fictícia)\n\n99.999.001/0001-59\n\nDATA DA EMISSÃO\n\nPEDIDO DE COMPRA\n\nVALOR TOTAL DA NOTA\n\n18/12/2026\n\nPC-301\n\nR$ 8.450,00\n\nDESCRIÇÃO\n\nQTD\n\nUNITÁRIO\n\nTOTAL\n\nVergalhão CA-50 10 mm\n\n200\n\n38,50\n\n7.700,00\n\nArame recozido 1 kg\n\n50\n\n15,00\n\n750,00\n\nDOCUMENTO FICTÍCIO - SEM VALOR FISCAL\n\n\f","n2":"DANFE\n\nConcreto Vale Ltda\n\nNº 000000877 Série 1\n\nCNPJ 99.999.003/0001-48\nCHAVE DE ACESSO\n\n3526 1299 9990 0300 0148 5500 1000 0008 7710 0006 1395\nDESTINATÁRIO\n\nCNPJ DO DESTINATÁRIO\n\nConstrutora Horizonte (fictícia)\n\n99.999.001/0001-59\n\nDATA DA EMISSÃO\n\nPEDIDO DE COMPRA\n\nVALOR TOTAL DA NOTA\n\n19/12/2026\n\nPC-302\n\nR$ 11.160,00\n\nDESCRIÇÃO\n\nQTD\n\nUNITÁRIO\n\nTOTAL\n\nConcreto usinado FCK 25 (m3)\n\n24\n\n465,00\n\n11.160,00\n\nDOCUMENTO FICTÍCIO - SEM VALOR FISCAL\n\n\f","n3":""}, (nome) => nome.startsWith('TERMO') ? 'exemplos/termo-de-recebimento.pdf' : null).servicos);
+})(servicosDemo.servicos);
 servidorDemo.instalar();
 const google = { script: { run: { withSuccessHandler: (ok) => ({ withFailureHandler: (erro) => new Proxy({}, { get: (_, f) => (...a) => setTimeout(() => {
   let r; try { if (f === 'enviarNota') a[0].base64 = atob(a[0].base64); r = servidorDemo[f](...a); } catch (e) { return erro(e); }
@@ -739,7 +747,7 @@ function desenhar(d) {
   dados = d; topo(d);
 
   const esquerda = el('div', {}), registros = blocoRegistros(d);
-  esquerda.append(el('div', { id: 'envio', role: 'status' }, laudo ? verLaudo(laudo) : null, botaoEnvio(!!laudo)));
+  if (d.acoes.includes('enviarNota')) esquerda.append(el('div', { id: 'envio', role: 'status' }, laudo ? verLaudo(laudo) : null, botaoEnvio(!!laudo)));
   if (d.formulario) esquerda.append(el('a', { className: 'segunda', href: d.formulario, target: '_blank' }, ic('equipe'), 'Registrar presença da equipe'));
   if (d.notas || d.certidoes) esquerda.append(blocoAtencao(d));
   $('#tela').className = registros ? '' : 'uma';
@@ -755,15 +763,15 @@ async function enviar(arq) {
   $('#envio').replaceChildren(el('div', { className: 'leitura' }, el('div', { className: 'folha' }), el('div', {}, el('b', {}, 'Lendo a nota'), el('p', { className: 'leve' }, 'Conferindo com cadastro, pedido e notas anteriores.'))));
   try {
     const base64 = await new Promise((ok, erro) => { const l = new FileReader(); l.onload = () => ok(l.result.split(',')[1]); l.onerror = () => erro(new Error('Não foi possível abrir o arquivo. Escolha de novo.')); l.readAsDataURL(arq); });
-    laudo = await srv('enviarNota', { base64, tipo: arq.type }); aba = 'Notas';
+    laudo = await srv('enviarNota', { base64, tipo: arq.type }, perfil); aba = 'Notas';
     desenhar(await srv('abrirPortal', perfil));
   } catch (e) { $('#envio').replaceChildren(botaoEnvio(false), el('p', { className: 'erro' }, e.message)); }
 }
 
 function verLaudo(n) {
-  const ok = n.status === 'Conferida';
-  return el('div', { className: 'laudo' + (ok ? '' : ' rev') },
-    el('div', { className: 'faixa' }, ic(ok ? 'certo' : 'alerta'), el('div', {}, el('b', {}, ok ? 'Nota conferida' : 'Nota para revisar'), ...n.motivos.map(m => el('span', {}, m)))),
+  const ok = n.status === 'Conferida', falha = n.status === 'Falha';
+  return el('div', { className: 'laudo' + (ok ? '' : falha ? ' falha' : ' rev') },
+    el('div', { className: 'faixa' }, ic(ok ? 'certo' : falha ? 'nao' : 'alerta'), el('div', {}, el('b', {}, ok ? 'Nota conferida' : falha ? 'Falha na leitura' : 'Nota com ponto de atenção'), ...n.motivos.map(m => el('span', {}, m)))),
     el('div', { className: 'corpo' },
       el('div', { className: 'valor' }, el('div', {}, el('b', {}, n.fornecedor), el('p', { className: 'leve' }, 'Nota ' + (n.numero || 'ilegível') + (n.pedido ? ', pedido ' + n.pedido : ''))), el('span', { className: 'num' }, rs(n.total))),
       el('ul', { className: 'itens' }, ...n.itens.map(i => el('li', { className: i.ok ? '' : 'nao' }, ic(i.ok ? 'certo' : 'nao'), el('span', {}, i.item)))),
@@ -773,25 +781,25 @@ function verLaudo(n) {
 
 function blocoAtencao(d) {
   const itens = [
-    ...(d.notas || []).filter(n => n.status !== 'Conferida').map(n => ['Nota ' + (n.numero || 'ilegível') + ', ' + n.fornecedor, n.motivos, falar(n)]),
-    ...(d.certidoes || []).filter(c => c.situacao !== 'Em dia').sort((a, b) => a.dias - b.dias).map(c => [c.certidao + ', ' + c.fornecedor, prazo(c)])
+    ...(d.notas || []).filter(n => n.status !== 'Conferida').map(n => ['Nota ' + (n.numero || 'ilegível') + ', ' + n.fornecedor, n.motivos, falar(n), n.status === 'Revisar']),
+    ...(d.certidoes || []).filter(c => c.situacao !== 'Em dia').sort((a, b) => a.dias - b.dias).map(c => [c.certidao + ', ' + c.fornecedor, prazo(c), null, c.dias >= 0])
   ];
   return el('section', { style: 'margin-top:26px' }, el('h2', {}, 'Precisa de atenção'),
-    itens.length ? el('ul', {}, ...itens.slice(0, 5).map(([a, b, c]) => el('li', { className: 'aviso' }, ic('alerta'), el('div', {}, el('b', {}, a), el('span', { className: 'leve' }, b), c))))
+    itens.length ? el('ul', {}, ...itens.slice(0, 5).map(([a, b, c, leve]) => el('li', { className: 'aviso' + (leve ? ' amb' : '') }, ic('alerta'), el('div', {}, el('b', {}, a), el('span', { className: 'leve' }, b), c))))
       : el('p', { className: 'livre' }, ic('certo'), 'Nada pendente agora'));
 }
 const prazo = (c) => c.dias < 0 ? 'Vencida há ' + dias(-c.dias) : c.dias === 0 ? 'Vence hoje' : 'Vence em ' + dias(c.dias);
 const falar = (n) => n.status === 'Conferida' || !n.contato ? null : el('p', { className: 'falar' }, 'Fale com quem enviou: ', el('b', {}, n.contato));
-const selo = (ok, t) => el('span', { className: 'selo' + (ok ? '' : ' at') }, ic(ok ? 'certo' : 'alerta'), t);
+const selo = (ok, t, leve) => el('span', { className: 'selo' + (ok ? '' : leve ? ' amb' : ' at') }, ic(ok ? 'certo' : 'alerta'), t);
 const par = (a, b) => el('div', { className: 'par' }, el('b', {}, a), b == null ? null : el('span', { className: 'num' }, b));
 
 function blocoRegistros(d) {
   const partes = {};
-  if (d.notas) partes.Notas = [d.notas, 'Nenhuma nota ainda. Envie a primeira pelo botão amarelo.', n => el('li', {}, par(n.fornecedor, rs(n.total)),
-    el('p', { className: 'leve' }, 'Nota ' + (n.numero || 'ilegível') + (n.obra ? ', ' + n.obra : '')), selo(n.status === 'Conferida', n.status === 'Conferida' ? 'Conferida' : n.motivos), falar(n),
+  if (d.notas) partes.Notas = [d.notas, d.acoes.includes('enviarNota') ? 'Nenhuma nota ainda. Envie a primeira pelo botão amarelo.' : 'Nenhuma nota ainda. Elas aparecem aqui quando o campo ou o fiscal enviam.', n => el('li', {}, par(n.fornecedor, rs(n.total)),
+    el('p', { className: 'leve' }, 'Nota ' + (n.numero || 'ilegível') + (n.obra ? ', ' + n.obra : '')), selo(n.status === 'Conferida', n.status === 'Conferida' ? 'Conferida' : n.motivos, n.status === 'Revisar'), falar(n),
     n.status !== 'Conferida' ? el('div', { className: 'acoes' }, d.acoes.includes('excluirNota') ? el('button', { className: 'termo fora', onclick: (e) => excluir(e.currentTarget, n) }, ic('lixo'), n.motivos.includes('já lançada') ? 'Excluir duplicada' : 'Excluir nota') : null) : el('div', {}, n.termo ? el('a', { className: 'termo', href: n.termo, target: '_blank' }, ic('papel'), 'Abrir termo de recebimento')
       : d.acoes.includes('gerarTermo') ? el('button', { className: 'termo', onclick: (e) => termo(e.currentTarget, n.chave) }, ic('papel'), 'Gerar termo de recebimento') : null))];
-  if (d.certidoes) partes['Certidões'] = [d.certidoes, 'Nenhuma certidão cadastrada.', c => el('li', {}, par(c.certidao), el('p', { className: 'leve' }, c.fornecedor), selo(c.situacao === 'Em dia', prazo(c)))];
+  if (d.certidoes) partes['Certidões'] = [d.certidoes, 'Nenhuma certidão cadastrada.', c => el('li', {}, par(c.certidao), el('p', { className: 'leve' }, c.fornecedor), selo(c.situacao === 'Em dia', prazo(c), c.dias >= 0))];
   if (d.repasses) partes.Repasses = [d.repasses, 'Nenhuma presença registrada no período.', r => el('li', {}, par(r.nome, rs(r.repasse)), el('p', { className: 'leve' }, String(r.diarias).replace('.', ',') + ' diárias, com adiantamento descontado'))];
   const nomes = Object.keys(partes);
   if (!nomes.length) return null;
@@ -805,7 +813,7 @@ function blocoRegistros(d) {
 
 async function termo(b, chave) {
   b.disabled = true; b.replaceChildren(ic('papel'), 'Gerando o termo...');
-  try { await srv('gerarTermo', chave); desenhar(await srv('abrirPortal', perfil)); }
+  try { await srv('gerarTermo', chave, perfil); desenhar(await srv('abrirPortal', perfil)); }
   catch (e) { b.disabled = false; b.replaceChildren(ic('papel'), 'Tentar de novo'); b.after(el('p', { className: 'erro' }, e.message)); }
 }
 // Dois toques para excluir: o segundo confirma.
@@ -816,7 +824,7 @@ async function excluir(b, n) {
     b.after(c); return;
   }
   b.disabled = true; b.replaceChildren(ic('lixo'), 'Excluindo...'); b.nextSibling && b.nextSibling.remove(); ocupado(true);
-  try { await srv('excluirNota', n.link); laudo = null; await abrir(); }
+  try { await srv('excluirNota', n.link, perfil); laudo = null; await abrir(); }
   catch (e) { ocupado(false); b.disabled = false; delete b.dataset.certeza; b.replaceChildren(ic('lixo'), 'Excluir nota'); b.after(el('p', { className: 'erro' }, e.message)); }
 }
 
@@ -829,8 +837,8 @@ function desenharPainel(x) {
   const real = x.meses.map((_, i) => soma(obras.map(o => o.realizado[i]))), prev = x.meses.map((_, i) => soma(obras.map(o => o.previsto[i])));
   const rev = notas.filter(n => n.status !== 'Conferida');
   const num = (v, t) => el('div', {}, el('b', {}, v), el('p', {}, t));
-  const pend = [...rev.map(n => el('li', {}, par('Nota ' + (n.numero || 'ilegível') + ', ' + n.fornecedor, rs(n.total)), selo(false, n.motivos))),
-    ...x.certidoes.filter(c => c.situacao !== 'Em dia').sort((a, b) => a.dias - b.dias).map(c => el('li', {}, par(c.certidao), el('p', { className: 'leve' }, c.fornecedor), selo(false, prazo(c))))];
+  const pend = [...rev.map(n => el('li', {}, par('Nota ' + (n.numero || 'ilegível') + ', ' + n.fornecedor, rs(n.total)), selo(false, n.motivos, n.status === 'Revisar'))),
+    ...x.certidoes.filter(c => c.situacao !== 'Em dia').sort((a, b) => a.dias - b.dias).map(c => el('li', {}, par(c.certidao), el('p', { className: 'leve' }, c.fornecedor), selo(false, prazo(c), c.dias >= 0)))];
   $('#tela').className = 'painel';
   $('#tela').replaceChildren(
     el('p', { className: 'previa' }, 'Prévia com dados fictícios. Na entrega, este painel é montado no Looker Studio, com os dados da sua planilha.'),
@@ -872,6 +880,7 @@ abrir();
 .atalhos .botoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .atalhos button{min-height:46px;padding:7px 10px;border:1px solid rgba(255,255,255,.45);border-radius:4px;background:transparent;color:#fff;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer}
 .atalhos button:hover{background:rgba(255,255,255,.12)}
+.atalhos small{display:block;font-size:14px;font-weight:400;margin-top:2px}
 .atalhos button.envio{background:var(--sinal);border-color:var(--sinal);color:var(--tinta)}
 .atalhos button.envio:hover{background:#FFDA52}
 .atalhos :focus-visible{outline-color:#fff}
@@ -897,7 +906,7 @@ dialog h2{margin-bottom:4px}
     <button data-nota="n2"><img src="demo/nota-2.jpg" alt=""><span><b>Nota da Concreto Vale</b><span class="leve">Foto torta e com sombra</span></span></button>
     <button data-nota="n3"><img src="demo/nota-3.jpg" alt=""><span><b>Foto borrada</b><span class="leve">Para ver o que acontece quando não dá para ler</span></span></button>
   </div><button class="fechar" value="x">Cancelar</button></dialog>
-<dialog id="presenca" aria-labelledby="tp"><form method="dialog"><h2 id="tp">Presença no campo</h2><p class="leve">No sistema real, este é um Google Forms.</p>
+<dialog id="presenca" aria-labelledby="tp"><form method="dialog"><h2 id="tp">Presença no campo</h2><p class="leve">No sistema real, este pode ser um Google Forms.</p>
   <label class="campo">Data<input type="date" id="pData" required></label>
   <label class="campo">Colaborador<select id="pNome"><option>Bruno Lima</option><option>Carla Dias</option><option>Diego Rocha</option></select></label>
   <label class="campo">Presença<select id="pTipo"><option>Integral</option><option>Meio período</option><option>Falta</option></select></label>
@@ -907,7 +916,10 @@ dialog h2{margin-bottom:4px}
   const q = (s) => document.querySelector(s);
   const mostrar = () => q('.topo').scrollIntoView({ behavior: 'smooth' });
   const simular = async (nota) => {
-    if (painel || !dados.acoes.includes('verNotas')) { painel = false; perfil = 'Diretoria'; laudo = null; await abrir(); }
+    // Cada simulação tem sempre o mesmo resultado: tira a cópia anterior da nota antes de enviar de novo.
+    const linhas = servicosDemo.abas.Notas.a.d, alvo = { n1: 1042, n2: 877, n3: '' }[nota];
+    for (let i = linhas.length - 1; i > 0; i--) if (linhas[i][1] === alvo) linhas.splice(i, 1);
+    if (painel || !dados.acoes.includes('enviarNota')) { painel = false; perfil = 'Campo'; laudo = null; await abrir(); }
     mostrar(); ocupado(true);
     await enviar(new File([nota], 'nota', { type: nota === 'n1' ? 'application/pdf' : 'image/jpeg' })); ocupado(false);
   };
@@ -923,7 +935,9 @@ dialog h2{margin-bottom:4px}
   q('#presenca form').addEventListener('submit', async () => {
     const r = { 'Data': q('#pData').value, 'Colaborador': q('#pNome').value, 'Presença': q('#pTipo').value };
     servidorDemo.aoEnviarPresenca({ response: { getItemResponses: () => Object.keys(r).map(k => ({ getItem: () => ({ getTitle: () => k }), getResponse: () => r[k] })) } });
-    aba = 'Repasses'; await abrir(); q('.abas') && q('.abas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    aba = 'Repasses'; await abrir();
+    if (q('.abas')) q('.abas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else q('.segunda').after(el('p', { className: 'livre', role: 'status', style: 'margin-top:10px' }, ic('certo'), 'Presença registrada. O repasse foi recalculado.'));
   });
 })();
 </script>
