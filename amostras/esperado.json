@@ -1,0 +1,40 @@
+{
+ "empresa": "99999001000159",
+ "fornecedores": {
+  "99999002000101": "Aço Forte Distribuidora Ltda",
+  "99999003000148": "Concreto Vale Ltda",
+  "99999004000192": "Elétrica Serrana Ltda"
+ },
+ "notas": [
+  {
+   "arquivo": "nota-1-ok",
+   "chave": "35261299999002000101550010000010421000072946",
+   "numero": 1042,
+   "cnpjEmitente": "99999002000101",
+   "cnpjDestinatario": "99999001000159",
+   "total": 8450.0,
+   "pedido": "PC-301",
+   "emissao": "2026-12-18"
+  },
+  {
+   "arquivo": "nota-2-valor-diferente",
+   "chave": "35261299999003000148550010000008771000061395",
+   "numero": 877,
+   "cnpjEmitente": "99999003000148",
+   "cnpjDestinatario": "99999001000159",
+   "total": 11160.0,
+   "pedido": "PC-302",
+   "emissao": "2026-12-19"
+  },
+  {
+   "arquivo": "nota-3-outro-cnpj",
+   "chave": "35261299999004000192550010000053101000371700",
+   "numero": 5310,
+   "cnpjEmitente": "99999004000192",
+   "cnpjDestinatario": "99999009000115",
+   "total": 2638.8,
+   "pedido": "PC-303",
+   "emissao": "2026-12-21"
+  }
+ ]
+}
