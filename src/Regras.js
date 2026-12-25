@@ -131,7 +131,9 @@ function validarNota(nota, ctx) {
   if (pedido && nota.total != null) {
     conferir('Valor igual ao do pedido', [Math.abs(dif) > 0.01 && 'Valor ' + reais(Math.abs(dif)) + (dif > 0 ? ' acima' : ' abaixo') + ' do pedido']);
   }
-  return { status: motivos.length ? 'Revisar' : 'Conferida', motivos: motivos, itens: itens };
+  // Falha: não deu para ler o documento. Revisar: leu, mas algo não bate.
+  var falha = !nota.chave && nota.total == null;
+  return { status: falha ? 'Falha' : motivos.length ? 'Revisar' : 'Conferida', motivos: motivos, itens: itens };
 }
 
 function reais(n) {
@@ -178,10 +180,10 @@ function calcularRepasses(registros, equipe) {
 /** O que cada perfil pode ver e fazer. Conferido no servidor a cada chamada. */
 var PERMISSOES = {
   'Campo': ['enviarNota', 'presenca'],
-  'Compras': ['enviarNota', 'verNotas'],
-  'Logística': ['enviarNota', 'verNotas', 'gerarTermo'],
+  'Compras': ['verNotas'],
+  'Logística': ['verNotas', 'gerarTermo'],
   'Fiscal': ['enviarNota', 'verNotas', 'excluirNota', 'verCertidoes'],
-  'Diretoria': ['enviarNota', 'presenca', 'verNotas', 'excluirNota', 'verCertidoes', 'gerarTermo', 'verRepasses', 'verPainel', 'trocarPerfil']
+  'Diretoria': ['verNotas', 'verCertidoes', 'gerarTermo', 'verRepasses', 'verPainel', 'trocarPerfil']
 };
 function pode(perfil, acao) { return (PERMISSOES[perfil] || []).indexOf(acao) >= 0; }
 

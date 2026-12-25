@@ -10,16 +10,19 @@ function usuario_() {
   if (!u) throw new Error('Sua conta não tem acesso ao portal. Fale com o administrador.');
   return u;
 }
-function exigir_(acao) {
+/** Quem pode trocar de perfil (a diretoria) age com as permissões do perfil que está vendo. */
+function perfilAtivo_(u, verComo) {
+  return verComo && pode(u.perfil, 'trocarPerfil') && Object.prototype.hasOwnProperty.call(PERMISSOES, verComo) ? verComo : u.perfil;
+}
+function exigir_(acao, verComo) {
   var u = usuario_();
-  if (!pode(u.perfil, acao)) throw new Error('Seu perfil não permite esta ação.');
+  if (!pode(perfilAtivo_(u, verComo), acao)) throw new Error('Seu perfil não permite esta ação.');
   return u;
 }
 
-/** Só a diretoria pode pré-visualizar a tela dos outros perfis. */
 function abrirPortal(verComo) {
   var u = usuario_();
-  var perfil = verComo && pode(u.perfil, 'trocarPerfil') && PERMISSOES[verComo] ? verComo : u.perfil;
+  var perfil = perfilAtivo_(u, verComo);
   var r = { empresa: CONFIG.empresa, nome: u.nome, perfil: perfil, podeTrocar: pode(u.perfil, 'trocarPerfil'), perfis: Object.keys(PERMISSOES), acoes: PERMISSOES[perfil] };
   if (pode(perfil, 'presenca')) r.formulario = PropertiesService.getScriptProperties().getProperty('FORMULARIO');
   if (pode(perfil, 'verNotas')) r.notas = ler_('Notas').reverse().slice(0, 30).map(function (n) {
@@ -30,13 +33,13 @@ function abrirPortal(verComo) {
   return r;
 }
 
-function enviarNota(arquivo) {
-  var u = exigir_('enviarNota');
+function enviarNota(arquivo, verComo) {
+  var u = exigir_('enviarNota', verComo);
   if (!arquivo || !arquivo.base64) throw new Error('Nenhum arquivo recebido.');
   if (arquivo.base64.length > 14e6) throw new Error('O arquivo passa de 10 MB.');
   return processarNota_(Utilities.newBlob(Utilities.base64Decode(arquivo.base64), arquivo.tipo, 'nota'), CONFIG.contatoDemonstracao || u.email);
 }
 
-function gerarTermo(chave) { return criarTermo_(chave, exigir_('gerarTermo').nome); }
+function gerarTermo(chave, verComo) { return criarTermo_(chave, exigir_('gerarTermo', verComo).nome); }
 
-function excluirNota(link) { removerNota_(String(link), exigir_('excluirNota').nome); }
+function excluirNota(link, verComo) { removerNota_(String(link), exigir_('excluirNota', verComo).nome); }

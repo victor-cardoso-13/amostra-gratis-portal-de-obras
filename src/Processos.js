@@ -22,7 +22,7 @@ function processarNota_(blob, usuario) {
     var arquivo = pasta_(r.status === 'Conferida' ? 'PASTA_CONFERIDAS' : 'PASTA_ENTRADA').createFile(blob.setName(nome));
     gravar_('Notas', [[agora_(), nota.numero || '', fornecedor, nota.emissao || '', nota.total == null ? '' : nota.total, nota.pedido || '',
       (pedidos[nota.pedido] || {}).obra || '', r.status, r.motivos.join('; '), nome, arquivo.getUrl(), nota.chave || '', usuario, '']]);
-    if (r.status === 'Revisar') gravar_('Alertas', [[agora_(), 'Nota fiscal', 'NF ' + (nota.numero || 'ilegível') + ': ' + r.motivos.join('; ')]]);
+    if (r.status !== 'Conferida') gravar_('Alertas', [[agora_(), 'Nota fiscal', 'NF ' + (nota.numero || 'ilegível') + ': ' + r.motivos.join('; ')]]);
     return { numero: nota.numero, fornecedor: fornecedor, total: nota.total, emissao: nota.emissao, pedido: nota.pedido, status: r.status, motivos: r.motivos, itens: r.itens, contato: usuario, arquivo: nome };
   });
 }
@@ -78,12 +78,12 @@ function criarTermo_(chave, usuario) {
   });
 }
 
-/** Só sai nota em revisão. O arquivo vai para a lixeira do Drive (recuperável) e a exclusão fica registrada. */
+/** Nota conferida não sai. O arquivo vai para a lixeira do Drive (recuperável) e a exclusão fica registrada. */
 function removerNota_(link, usuario) {
   comTrava_(function () {
     var n = ler_('Notas').filter(function (x) { return x.link === link; })[0];
     if (!n) throw new Error('Esta nota já foi excluída.');
-    if (n.status !== 'Revisar') throw new Error('Nota conferida não pode ser excluída.');
+    if (n.status === 'Conferida') throw new Error('Nota conferida não pode ser excluída.');
     DriveApp.getFileById(n.link.match(/[-\w]{25,}/)[0]).setTrashed(true);
     base_().getSheetByName('Notas').deleteRow(n._linha);
     gravar_('Alertas', [[agora_(), 'Exclusão', usuario + ' excluiu a NF ' + (n.numero || 'ilegível') + ' (' + n.motivos + ')']]);
