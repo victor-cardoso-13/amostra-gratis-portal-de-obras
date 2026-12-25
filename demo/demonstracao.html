@@ -6,6 +6,7 @@
 .atalhos .botoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .atalhos button{min-height:46px;padding:7px 10px;border:1px solid rgba(255,255,255,.45);border-radius:4px;background:transparent;color:#fff;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer}
 .atalhos button:hover{background:rgba(255,255,255,.12)}
+.atalhos small{display:block;font-size:14px;font-weight:400;margin-top:2px}
 .atalhos button.envio{background:var(--sinal);border-color:var(--sinal);color:var(--tinta)}
 .atalhos button.envio:hover{background:#FFDA52}
 .atalhos :focus-visible{outline-color:#fff}
@@ -31,7 +32,7 @@ dialog h2{margin-bottom:4px}
     <button data-nota="n2"><img src="demo/nota-2.jpg" alt=""><span><b>Nota da Concreto Vale</b><span class="leve">Foto torta e com sombra</span></span></button>
     <button data-nota="n3"><img src="demo/nota-3.jpg" alt=""><span><b>Foto borrada</b><span class="leve">Para ver o que acontece quando não dá para ler</span></span></button>
   </div><button class="fechar" value="x">Cancelar</button></dialog>
-<dialog id="presenca" aria-labelledby="tp"><form method="dialog"><h2 id="tp">Presença no campo</h2><p class="leve">No sistema real, este é um Google Forms.</p>
+<dialog id="presenca" aria-labelledby="tp"><form method="dialog"><h2 id="tp">Presença no campo</h2><p class="leve">No sistema real, este pode ser um Google Forms.</p>
   <label class="campo">Data<input type="date" id="pData" required></label>
   <label class="campo">Colaborador<select id="pNome"><option>Bruno Lima</option><option>Carla Dias</option><option>Diego Rocha</option></select></label>
   <label class="campo">Presença<select id="pTipo"><option>Integral</option><option>Meio período</option><option>Falta</option></select></label>
@@ -41,7 +42,10 @@ dialog h2{margin-bottom:4px}
   const q = (s) => document.querySelector(s);
   const mostrar = () => q('.topo').scrollIntoView({ behavior: 'smooth' });
   const simular = async (nota) => {
-    if (painel || !dados.acoes.includes('verNotas')) { painel = false; perfil = 'Diretoria'; laudo = null; await abrir(); }
+    // Cada simulação tem sempre o mesmo resultado: tira a cópia anterior da nota antes de enviar de novo.
+    const linhas = servicosDemo.abas.Notas.a.d, alvo = { n1: 1042, n2: 877, n3: '' }[nota];
+    for (let i = linhas.length - 1; i > 0; i--) if (linhas[i][1] === alvo) linhas.splice(i, 1);
+    if (painel || !dados.acoes.includes('enviarNota')) { painel = false; perfil = 'Campo'; laudo = null; await abrir(); }
     mostrar(); ocupado(true);
     await enviar(new File([nota], 'nota', { type: nota === 'n1' ? 'application/pdf' : 'image/jpeg' })); ocupado(false);
   };
@@ -57,7 +61,9 @@ dialog h2{margin-bottom:4px}
   q('#presenca form').addEventListener('submit', async () => {
     const r = { 'Data': q('#pData').value, 'Colaborador': q('#pNome').value, 'Presença': q('#pTipo').value };
     servidorDemo.aoEnviarPresenca({ response: { getItemResponses: () => Object.keys(r).map(k => ({ getItem: () => ({ getTitle: () => k }), getResponse: () => r[k] })) } });
-    aba = 'Repasses'; await abrir(); q('.abas') && q('.abas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    aba = 'Repasses'; await abrir();
+    if (q('.abas')) q('.abas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else q('.segunda').after(el('p', { className: 'livre', role: 'status', style: 'margin-top:10px' }, ic('certo'), 'Presença registrada. O repasse foi recalculado.'));
   });
 })();
 </script>

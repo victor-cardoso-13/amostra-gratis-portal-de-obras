@@ -6,10 +6,11 @@ const nomes = ['PropertiesService', 'DriveApp', 'SpreadsheetApp', 'FormApp', 'Sc
 const publicas = ['instalar', 'abrirPortal', 'abrirPainel', 'enviarNota', 'gerarTermo', 'excluirNota', 'aoEnviarPresenca'];
 const base = `<script>
 ${ler('demo/servicos.js')}
+const servicosDemo = servicosSimulados(${JSON.stringify(textos)}, (nome) => nome.startsWith('TERMO') ? 'exemplos/termo-de-recebimento.pdf' : null);
 const servidorDemo = (function ({ ${nomes.join(', ')} }) {
 ${codigo}
 return { ${publicas.join(', ')} };
-})(servicosSimulados(${JSON.stringify(textos)}, (nome) => nome.startsWith('TERMO') ? 'exemplos/termo-de-recebimento.pdf' : null).servicos);
+})(servicosDemo.servicos);
 servidorDemo.instalar();
 const google = { script: { run: { withSuccessHandler: (ok) => ({ withFailureHandler: (erro) => new Proxy({}, { get: (_, f) => (...a) => setTimeout(() => {
   let r; try { if (f === 'enviarNota') a[0].base64 = atob(a[0].base64); r = servidorDemo[f](...a); } catch (e) { return erro(e); }
@@ -22,8 +23,8 @@ troca('<base target="_top">\n', '');
 troca('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Portal de Obras: demonstração</title>\n<meta name="description" content="Demonstração navegável de um portal de obras em Google Workspace, com dados fictícios.">');
 troca('<body>', `<body>
 <div class="atalhos"><div class="dentro"><p><b>Demonstração.</b> Toque para testar. Tudo roda no seu navegador e nada é gravado.</p><div class="botoes">
-<button class="envio" data-nota="n1">Simular envio da nota 1</button><button class="envio" data-nota="n2">Simular envio da nota 2</button>
-<button class="envio" data-nota="n3">Simular foto ilegível</button><button data-visao="painel">Ver painel da diretoria</button>
+<button class="envio" data-nota="n1">Simular envio da nota 1<small>Sucesso</small></button><button class="envio" data-nota="n2">Simular envio da nota 2<small>Ponto de atenção</small></button>
+<button class="envio" data-nota="n3">Simular foto ilegível<small>Falha</small></button><button data-visao="painel">Ver painel da diretoria</button>
 <button data-visao="Campo">Ver visão do campo</button><button data-visao="Fiscal">Ver visão do contábil</button></div></div></div>`);
 troca('<script>', base + '\n<script>');
 troca('</body>', ler('demo/demonstracao.html') + '</body>');
