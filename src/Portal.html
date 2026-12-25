@@ -82,6 +82,7 @@ h2{font:700 23px/1.15 var(--titulo);margin-bottom:11px}
 .leve{color:var(--cinza);font-size:15px;line-height:1.35}
 
 /* Atenção */
+.atencao:not(:first-child){margin-top:26px}
 .aviso{display:flex;gap:12px;padding:12px 14px;background:var(--papel);border-left:5px solid var(--atencao);margin-bottom:6px}
 .aviso .icone{color:var(--atencao);margin-top:1px}
 .aviso.amb{border-color:var(--ambar)}.aviso.amb .icone{color:var(--ambar-tinta)}
@@ -125,6 +126,7 @@ table{border-collapse:collapse;width:100%;margin-top:6px;font-variant-numeric:ta
 .abas button{flex:1;min-height:50px;border:0;background:none;cursor:pointer;font:600 18px/1 var(--titulo);color:var(--cinza);border-bottom:4px solid transparent;margin-bottom:-2px;padding:0 6px}
 .abas button[aria-selected=true]{color:var(--planta);border-color:var(--planta)}
 .lista{background:var(--papel);border-radius:0 0 6px 6px}
+.lista.solta{border-radius:6px}
 .lista li{padding:14px 18px;border-bottom:1px solid var(--traco)}
 .lista li:last-child{border:0}
 .par{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
@@ -190,15 +192,17 @@ async function abrir() {
   finally { ocupado(false); }
 }
 
+const VISOES = { Campo: 'Visão do campo', Fiscal: 'Visão do contábil/fiscal' };
 function topo(d) {
-  const partes = [];
-  if (d.podeTrocar) partes.push(el('div', { className: 'telas', role: 'group' }, ...[['Portal', false], ['Painel executivo', true]].map(([t, v]) => {
+  // Na demonstração pública a troca de visão fica nos atalhos do topo da página.
+  const partes = [], troca = d.podeTrocar && !window.trocaNoTopo;
+  if (troca) partes.push(el('div', { className: 'telas', role: 'group' }, ...[['Portal', false], ['Painel executivo', true]].map(([t, v]) => {
     const b = el('button', { type: 'button', onclick: () => { if (painel === v) return; painel = v; laudo = null; $('.telas').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); abrir(); } }, t);
     b.setAttribute('aria-pressed', painel === v); return b;
   })));
   partes.push(painel ? el('p', { className: 'perfil ver' }, 'Visão da diretoria', el('i', { className: 'gira' }))
-    : d.podeTrocar ? el('div', { style: 'display:flex;align-items:center;gap:12px' }, el('label', { className: 'ver' }, 'Ver como', el('select', { onchange: (e) => { perfil = e.target.value; laudo = null; aba = null; abrir(); } }, ...d.perfis.map(p => el('option', { value: p, selected: p === d.perfil }, p))), ic('abrir')), el('i', { className: 'gira', style: 'margin-top:9px' }))
-    : el('p', { className: 'perfil ver' }, 'Perfil ' + d.perfil, el('i', { className: 'gira' })));
+    : troca ? el('div', { style: 'display:flex;align-items:center;gap:12px' }, el('label', { className: 'ver' }, 'Ver como', el('select', { onchange: (e) => { perfil = e.target.value; laudo = null; aba = null; abrir(); } }, ...d.perfis.map(p => el('option', { value: p, selected: p === d.perfil }, p === 'Fiscal' ? 'Contábil/Fiscal' : p))), ic('abrir')), el('i', { className: 'gira', style: 'margin-top:9px' }))
+    : el('p', { className: 'perfil ver' }, VISOES[d.perfil] || 'Perfil ' + d.perfil, el('i', { className: 'gira' })));
   $('#quem').replaceChildren(...partes);
 }
 
@@ -209,7 +213,7 @@ function desenhar(d) {
   const esquerda = el('div', {}), registros = blocoRegistros(d);
   if (d.acoes.includes('enviarNota')) esquerda.append(el('div', { id: 'envio', role: 'status' }, laudo ? verLaudo(laudo) : null, botaoEnvio(!!laudo)));
   if (d.formulario) esquerda.append(el('a', { className: 'segunda', href: d.formulario, target: '_blank' }, ic('equipe'), 'Registrar presença da equipe'));
-  if (d.notas || d.certidoes) esquerda.append(blocoAtencao(d));
+  if (d.certidoes) esquerda.append(blocoAtencao(d));
   $('#tela').className = registros ? '' : 'uma';
   $('#tela').replaceChildren(esquerda, ...(registros ? [registros] : []));
 }
@@ -244,18 +248,18 @@ function blocoAtencao(d) {
     ...(d.notas || []).filter(n => n.status !== 'Conferida').map(n => ['Nota ' + (n.numero || 'ilegível') + ', ' + n.fornecedor, n.motivos, falar(n), n.status === 'Revisar']),
     ...(d.certidoes || []).filter(c => c.situacao !== 'Em dia').sort((a, b) => a.dias - b.dias).map(c => [c.certidao + ', ' + c.fornecedor, prazo(c), null, c.dias >= 0])
   ];
-  return el('section', { style: 'margin-top:26px' }, el('h2', {}, 'Precisa de atenção'),
+  return el('section', { className: 'atencao' }, el('h2', {}, 'Precisa de atenção'),
     itens.length ? el('ul', {}, ...itens.slice(0, 5).map(([a, b, c, leve]) => el('li', { className: 'aviso' + (leve ? ' amb' : '') }, ic('alerta'), el('div', {}, el('b', {}, a), el('span', { className: 'leve' }, b), c))))
       : el('p', { className: 'livre' }, ic('certo'), 'Nada pendente agora'));
 }
 const prazo = (c) => c.dias < 0 ? 'Vencida há ' + dias(-c.dias) : c.dias === 0 ? 'Vence hoje' : 'Vence em ' + dias(c.dias);
-const falar = (n) => n.status === 'Conferida' || !n.contato ? null : el('p', { className: 'falar' }, 'Fale com quem enviou: ', el('b', {}, n.contato));
+const falar = (n) => n.status === 'Conferida' || !n.contato ? null : el('p', { className: 'falar' }, perfil === 'Campo' ? 'Fale com o fiscal: ' : 'Fale com quem enviou: ', el('b', {}, n.contato));
 const selo = (ok, t, leve) => el('span', { className: 'selo' + (ok ? '' : leve ? ' amb' : ' at') }, ic(ok ? 'certo' : 'alerta'), t);
 const par = (a, b) => el('div', { className: 'par' }, el('b', {}, a), b == null ? null : el('span', { className: 'num' }, b));
 
 function blocoRegistros(d) {
   const partes = {};
-  if (d.notas) partes.Notas = [d.notas, d.acoes.includes('enviarNota') ? 'Nenhuma nota ainda. Envie a primeira pelo botão amarelo.' : 'Nenhuma nota ainda. Elas aparecem aqui quando o campo ou o fiscal enviam.', n => el('li', {}, par(n.fornecedor, rs(n.total)),
+  if (d.notas) partes.Notas = [d.notas, d.acoes.includes('enviarNota') ? 'Nenhuma nota ainda. Envie a primeira pelo botão amarelo.' : 'Nenhuma nota ainda. Elas aparecem aqui quando o campo envia.', n => el('li', {}, par(n.fornecedor, rs(n.total)),
     el('p', { className: 'leve' }, 'Nota ' + (n.numero || 'ilegível') + (n.obra ? ', ' + n.obra : '')), selo(n.status === 'Conferida', n.status === 'Conferida' ? 'Conferida' : n.motivos, n.status === 'Revisar'), falar(n),
     n.status !== 'Conferida' ? el('div', { className: 'acoes' }, d.acoes.includes('excluirNota') ? el('button', { className: 'termo fora', onclick: (e) => excluir(e.currentTarget, n) }, ic('lixo'), n.motivos.includes('já lançada') ? 'Excluir duplicada' : 'Excluir nota') : null) : el('div', {}, n.termo ? el('a', { className: 'termo', href: n.termo, target: '_blank' }, ic('papel'), 'Abrir termo de recebimento')
       : d.acoes.includes('gerarTermo') ? el('button', { className: 'termo', onclick: (e) => termo(e.currentTarget, n.chave) }, ic('papel'), 'Gerar termo de recebimento') : null))];
@@ -265,6 +269,7 @@ function blocoRegistros(d) {
   if (!nomes.length) return null;
   if (!partes[aba]) aba = nomes[0];
   const corpo = el('div', { role: 'tabpanel' });
+  if (nomes.length === 1) { const [itens, vazio, f] = partes[aba]; return el('section', {}, el('h2', {}, d.acoes.includes('verMinhasNotas') ? 'Minhas notas' : aba), itens.length ? el('ul', { className: 'lista solta' }, ...itens.map(f)) : el('p', { className: 'vazio lista solta' }, vazio)); }
   const mostrar = () => { const [itens, vazio, f] = partes[aba]; corpo.replaceChildren(itens.length ? el('ul', { className: 'lista' }, ...itens.map(f)) : el('p', { className: 'vazio' }, vazio)); botoes.forEach(b => b.setAttribute('aria-selected', b.textContent === aba)); };
   const botoes = nomes.map(n => el('button', { type: 'button', role: 'tab', onclick: () => { aba = n; mostrar(); } }, n));
   mostrar();

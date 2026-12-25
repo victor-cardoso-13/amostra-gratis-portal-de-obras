@@ -179,11 +179,11 @@ function calcularRepasses(registros, equipe) {
 
 /** O que cada perfil pode ver e fazer. Conferido no servidor a cada chamada. */
 var PERMISSOES = {
-  'Campo': ['enviarNota', 'presenca'],
+  'Campo': ['enviarNota', 'presenca', 'verMinhasNotas'],
   'Compras': ['verNotas'],
   'Logística': ['verNotas', 'gerarTermo'],
-  'Fiscal': ['enviarNota', 'verNotas', 'excluirNota', 'verCertidoes'],
-  'Diretoria': ['verNotas', 'verCertidoes', 'gerarTermo', 'verRepasses', 'verPainel', 'trocarPerfil']
+  'Fiscal': ['verNotas', 'excluirNota', 'gerarTermo', 'verCertidoes', 'verRepasses'],
+  'Diretoria': ['verPainel', 'trocarPerfil']
 };
 function pode(perfil, acao) { return (PERMISSOES[perfil] || []).indexOf(acao) >= 0; }
 

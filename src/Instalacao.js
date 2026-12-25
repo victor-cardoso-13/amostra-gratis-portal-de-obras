@@ -6,8 +6,10 @@ var CONFIG = {
   empresa: 'Construtora Horizonte (fictícia)',
   cnpj: '99999001000159',
   avisoCertidaoDias: 30,
-  // Endereço fictício exibido na demonstração. Deixe vazio no uso real: aparece o e-mail de quem enviou a nota.
-  contatoDemonstracao: 'joao-exemplo@horizonte.com.br',
+  // Endereços fictícios da demonstração. No uso real, troque por null: valem os e-mails das contas.
+  contatosDemonstracao: { Campo: 'joao-exemplo@horizonte.com.br', Fiscal: 'fiscal-exemplo@horizonte.com.br' },
+  // Telas que a diretoria pode visualizar em "Ver como".
+  perfisVisiveis: ['Campo', 'Fiscal'],
   obras: ['Residencial Aurora', 'Galpão Leste']
 };
 
@@ -84,6 +86,8 @@ function dadosFicticios_() {
   gravar_('Certidoes', [
     ['Aço Forte Distribuidora Ltda', 'CND Federal', em(94), '', ''], ['Aço Forte Distribuidora Ltda', 'Regularidade do FGTS', em(12), '', ''],
     ['Concreto Vale Ltda', 'CND Federal', em(-3), '', ''], ['Elétrica Serrana Ltda', 'Débitos trabalhistas', em(61), '', '']]);
+  // Nota de outra pessoa do campo: o João não vê, o fiscal vê.
+  gravar_('Notas', [[em(-2) + ' 16:20', 5310, 'Elétrica Serrana Ltda', '2026-12-21', 2638.8, 'PC-303', CONFIG.obras[1], 'Revisar', 'Nota emitida para outro CNPJ', '', '', '35261299999004000192550010000053101000371700', 'maria-exemplo@horizonte.com.br', '']]);
   gravar_('Equipe', [['Bruno Lima', CONFIG.obras[0], 220, 300], ['Carla Dias', CONFIG.obras[0], 260, 0], ['Diego Rocha', CONFIG.obras[1], 220, 150]]);
   var p = [];
   [['Bruno Lima', 'IIIMI'], ['Carla Dias', 'IIIII'], ['Diego Rocha', 'IFIIM']].forEach(function (x) {
