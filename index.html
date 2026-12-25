@@ -84,6 +84,7 @@ h2{font:700 23px/1.15 var(--titulo);margin-bottom:11px}
 .leve{color:var(--cinza);font-size:15px;line-height:1.35}
 
 /* Atenção */
+.atencao:not(:first-child){margin-top:26px}
 .aviso{display:flex;gap:12px;padding:12px 14px;background:var(--papel);border-left:5px solid var(--atencao);margin-bottom:6px}
 .aviso .icone{color:var(--atencao);margin-top:1px}
 .aviso.amb{border-color:var(--ambar)}.aviso.amb .icone{color:var(--ambar-tinta)}
@@ -127,6 +128,7 @@ table{border-collapse:collapse;width:100%;margin-top:6px;font-variant-numeric:ta
 .abas button{flex:1;min-height:50px;border:0;background:none;cursor:pointer;font:600 18px/1 var(--titulo);color:var(--cinza);border-bottom:4px solid transparent;margin-bottom:-2px;padding:0 6px}
 .abas button[aria-selected=true]{color:var(--planta);border-color:var(--planta)}
 .lista{background:var(--papel);border-radius:0 0 6px 6px}
+.lista.solta{border-radius:6px}
 .lista li{padding:14px 18px;border-bottom:1px solid var(--traco)}
 .lista li:last-child{border:0}
 .par{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
@@ -388,11 +390,11 @@ function calcularRepasses(registros, equipe) {
 
 /** O que cada perfil pode ver e fazer. Conferido no servidor a cada chamada. */
 var PERMISSOES = {
-  'Campo': ['enviarNota', 'presenca'],
+  'Campo': ['enviarNota', 'presenca', 'verMinhasNotas'],
   'Compras': ['verNotas'],
   'Logística': ['verNotas', 'gerarTermo'],
-  'Fiscal': ['enviarNota', 'verNotas', 'excluirNota', 'verCertidoes'],
-  'Diretoria': ['verNotas', 'verCertidoes', 'gerarTermo', 'verRepasses', 'verPainel', 'trocarPerfil']
+  'Fiscal': ['verNotas', 'excluirNota', 'gerarTermo', 'verCertidoes', 'verRepasses'],
+  'Diretoria': ['verPainel', 'trocarPerfil']
 };
 function pode(perfil, acao) { return (PERMISSOES[perfil] || []).indexOf(acao) >= 0; }
 
@@ -441,8 +443,10 @@ var CONFIG = {
   empresa: 'Construtora Horizonte (fictícia)',
   cnpj: '99999001000159',
   avisoCertidaoDias: 30,
-  // Endereço fictício exibido na demonstração. Deixe vazio no uso real: aparece o e-mail de quem enviou a nota.
-  contatoDemonstracao: 'joao-exemplo@horizonte.com.br',
+  // Endereços fictícios da demonstração. No uso real, troque por null: valem os e-mails das contas.
+  contatosDemonstracao: { Campo: 'joao-exemplo@horizonte.com.br', Fiscal: 'fiscal-exemplo@horizonte.com.br' },
+  // Telas que a diretoria pode visualizar em "Ver como".
+  perfisVisiveis: ['Campo', 'Fiscal'],
   obras: ['Residencial Aurora', 'Galpão Leste']
 };
 
@@ -519,6 +523,8 @@ function dadosFicticios_() {
   gravar_('Certidoes', [
     ['Aço Forte Distribuidora Ltda', 'CND Federal', em(94), '', ''], ['Aço Forte Distribuidora Ltda', 'Regularidade do FGTS', em(12), '', ''],
     ['Concreto Vale Ltda', 'CND Federal', em(-3), '', ''], ['Elétrica Serrana Ltda', 'Débitos trabalhistas', em(61), '', '']]);
+  // Nota de outra pessoa do campo: o João não vê, o fiscal vê.
+  gravar_('Notas', [[em(-2) + ' 16:20', 5310, 'Elétrica Serrana Ltda', '2026-12-21', 2638.8, 'PC-303', CONFIG.obras[1], 'Revisar', 'Nota emitida para outro CNPJ', '', '', '35261299999004000192550010000053101000371700', 'maria-exemplo@horizonte.com.br', '']]);
   gravar_('Equipe', [['Bruno Lima', CONFIG.obras[0], 220, 300], ['Carla Dias', CONFIG.obras[0], 260, 0], ['Diego Rocha', CONFIG.obras[1], 220, 150]]);
   var p = [];
   [['Bruno Lima', 'IIIMI'], ['Carla Dias', 'IIIII'], ['Diego Rocha', 'IFIIM']].forEach(function (x) {
@@ -552,7 +558,7 @@ function processarNota_(blob, usuario) {
     gravar_('Notas', [[agora_(), nota.numero || '', fornecedor, nota.emissao || '', nota.total == null ? '' : nota.total, nota.pedido || '',
       (pedidos[nota.pedido] || {}).obra || '', r.status, r.motivos.join('; '), nome, arquivo.getUrl(), nota.chave || '', usuario, '']]);
     if (r.status !== 'Conferida') gravar_('Alertas', [[agora_(), 'Nota fiscal', 'NF ' + (nota.numero || 'ilegível') + ': ' + r.motivos.join('; ')]]);
-    return { numero: nota.numero, fornecedor: fornecedor, total: nota.total, emissao: nota.emissao, pedido: nota.pedido, status: r.status, motivos: r.motivos, itens: r.itens, contato: usuario, arquivo: nome };
+    return { numero: nota.numero, fornecedor: fornecedor, total: nota.total, emissao: nota.emissao, pedido: nota.pedido, status: r.status, motivos: r.motivos, itens: r.itens, arquivo: nome };
   });
 }
 
@@ -613,7 +619,8 @@ function removerNota_(link, usuario) {
     var n = ler_('Notas').filter(function (x) { return x.link === link; })[0];
     if (!n) throw new Error('Esta nota já foi excluída.');
     if (n.status === 'Conferida') throw new Error('Nota conferida não pode ser excluída.');
-    DriveApp.getFileById(n.link.match(/[-\w]{25,}/)[0]).setTrashed(true);
+    var id = String(n.link).match(/[-\w]{25,}/);
+    if (id) DriveApp.getFileById(id[0]).setTrashed(true);
     base_().getSheetByName('Notas').deleteRow(n._linha);
     gravar_('Alertas', [[agora_(), 'Exclusão', usuario + ' excluiu a NF ' + (n.numero || 'ilegível') + ' (' + n.motivos + ')']]);
   });
@@ -663,9 +670,17 @@ function usuario_() {
   if (!u) throw new Error('Sua conta não tem acesso ao portal. Fale com o administrador.');
   return u;
 }
-/** Quem pode trocar de perfil (a diretoria) age com as permissões do perfil que está vendo. */
+/** Quem pode trocar de perfil (a diretoria) age com as permissões da tela que está vendo. */
 function perfilAtivo_(u, verComo) {
-  return verComo && pode(u.perfil, 'trocarPerfil') && Object.prototype.hasOwnProperty.call(PERMISSOES, verComo) ? verComo : u.perfil;
+  if (!pode(u.perfil, 'trocarPerfil')) return u.perfil;
+  return CONFIG.perfisVisiveis.indexOf(verComo) >= 0 ? verComo : u.perfil;
+}
+function emailDoCampo_(u) { return CONFIG.contatosDemonstracao ? CONFIG.contatosDemonstracao.Campo : u.email; }
+/** O campo fala com o fiscal; o fiscal fala com quem enviou. */
+function contatoPara_(perfil, autor) {
+  if (perfil !== 'Campo') return autor;
+  if (CONFIG.contatosDemonstracao) return CONFIG.contatosDemonstracao.Fiscal;
+  return (ler_('Usuarios').filter(function (x) { return x.perfil === 'Fiscal'; })[0] || {}).email || '';
 }
 function exigir_(acao, verComo) {
   var u = usuario_();
@@ -674,13 +689,17 @@ function exigir_(acao, verComo) {
 }
 
 function abrirPortal(verComo) {
-  var u = usuario_();
-  var perfil = perfilAtivo_(u, verComo);
-  var r = { empresa: CONFIG.empresa, nome: u.nome, perfil: perfil, podeTrocar: pode(u.perfil, 'trocarPerfil'), perfis: Object.keys(PERMISSOES), acoes: PERMISSOES[perfil] };
+  var u = usuario_(), troca = pode(u.perfil, 'trocarPerfil');
+  var perfil = perfilAtivo_(u, troca ? verComo || CONFIG.perfisVisiveis[0] : null);
+  var r = { empresa: CONFIG.empresa, nome: u.nome, perfil: perfil, podeTrocar: troca, perfis: CONFIG.perfisVisiveis, acoes: PERMISSOES[perfil] };
   if (pode(perfil, 'presenca')) r.formulario = PropertiesService.getScriptProperties().getProperty('FORMULARIO');
-  if (pode(perfil, 'verNotas')) r.notas = ler_('Notas').reverse().slice(0, 30).map(function (n) {
-    return { numero: n.numero, fornecedor: n.fornecedor, total: n.total === '' ? null : n.total, obra: n.obra, status: n.status, motivos: n.motivos, link: n.link, chave: n.chave, termo: n.termo, contato: String(n.enviada_por).indexOf('@') > 0 ? n.enviada_por : CONFIG.contatoDemonstracao };
-  });
+  var soMinhas = pode(perfil, 'verMinhasNotas');
+  if (soMinhas || pode(perfil, 'verNotas')) {
+    var fiscal = soMinhas ? contatoPara_(perfil) : null;
+    r.notas = ler_('Notas').filter(function (n) { return !soMinhas || n.enviada_por === emailDoCampo_(u); }).reverse().slice(0, 30).map(function (n) {
+      return { numero: n.numero, fornecedor: n.fornecedor, total: n.total === '' ? null : n.total, obra: n.obra, status: n.status, motivos: n.motivos, link: n.link, chave: n.chave, termo: n.termo, contato: soMinhas ? fiscal : n.enviada_por };
+    });
+  }
   if (pode(perfil, 'verCertidoes')) r.certidoes = ler_('Certidoes').map(function (c) { return { fornecedor: c.fornecedor, certidao: c.certidao, dias: c.dias, situacao: c.situacao }; });
   if (pode(perfil, 'verRepasses')) r.repasses = ler_('Repasses').map(function (x) { return { nome: x.nome, diarias: x.diarias, repasse: x.repasse }; });
   return r;
@@ -690,7 +709,9 @@ function enviarNota(arquivo, verComo) {
   var u = exigir_('enviarNota', verComo);
   if (!arquivo || !arquivo.base64) throw new Error('Nenhum arquivo recebido.');
   if (arquivo.base64.length > 14e6) throw new Error('O arquivo passa de 10 MB.');
-  return processarNota_(Utilities.newBlob(Utilities.base64Decode(arquivo.base64), arquivo.tipo, 'nota'), CONFIG.contatoDemonstracao || u.email);
+  var r = processarNota_(Utilities.newBlob(Utilities.base64Decode(arquivo.base64), arquivo.tipo, 'nota'), emailDoCampo_(u));
+  r.contato = contatoPara_('Campo');
+  return r;
 }
 
 function gerarTermo(chave, verComo) { return criarTermo_(chave, exigir_('gerarTermo', verComo).nome); }
@@ -730,15 +751,17 @@ async function abrir() {
   finally { ocupado(false); }
 }
 
+const VISOES = { Campo: 'Visão do campo', Fiscal: 'Visão do contábil/fiscal' };
 function topo(d) {
-  const partes = [];
-  if (d.podeTrocar) partes.push(el('div', { className: 'telas', role: 'group' }, ...[['Portal', false], ['Painel executivo', true]].map(([t, v]) => {
+  // Na demonstração pública a troca de visão fica nos atalhos do topo da página.
+  const partes = [], troca = d.podeTrocar && !window.trocaNoTopo;
+  if (troca) partes.push(el('div', { className: 'telas', role: 'group' }, ...[['Portal', false], ['Painel executivo', true]].map(([t, v]) => {
     const b = el('button', { type: 'button', onclick: () => { if (painel === v) return; painel = v; laudo = null; $('.telas').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); abrir(); } }, t);
     b.setAttribute('aria-pressed', painel === v); return b;
   })));
   partes.push(painel ? el('p', { className: 'perfil ver' }, 'Visão da diretoria', el('i', { className: 'gira' }))
-    : d.podeTrocar ? el('div', { style: 'display:flex;align-items:center;gap:12px' }, el('label', { className: 'ver' }, 'Ver como', el('select', { onchange: (e) => { perfil = e.target.value; laudo = null; aba = null; abrir(); } }, ...d.perfis.map(p => el('option', { value: p, selected: p === d.perfil }, p))), ic('abrir')), el('i', { className: 'gira', style: 'margin-top:9px' }))
-    : el('p', { className: 'perfil ver' }, 'Perfil ' + d.perfil, el('i', { className: 'gira' })));
+    : troca ? el('div', { style: 'display:flex;align-items:center;gap:12px' }, el('label', { className: 'ver' }, 'Ver como', el('select', { onchange: (e) => { perfil = e.target.value; laudo = null; aba = null; abrir(); } }, ...d.perfis.map(p => el('option', { value: p, selected: p === d.perfil }, p === 'Fiscal' ? 'Contábil/Fiscal' : p))), ic('abrir')), el('i', { className: 'gira', style: 'margin-top:9px' }))
+    : el('p', { className: 'perfil ver' }, VISOES[d.perfil] || 'Perfil ' + d.perfil, el('i', { className: 'gira' })));
   $('#quem').replaceChildren(...partes);
 }
 
@@ -749,7 +772,7 @@ function desenhar(d) {
   const esquerda = el('div', {}), registros = blocoRegistros(d);
   if (d.acoes.includes('enviarNota')) esquerda.append(el('div', { id: 'envio', role: 'status' }, laudo ? verLaudo(laudo) : null, botaoEnvio(!!laudo)));
   if (d.formulario) esquerda.append(el('a', { className: 'segunda', href: d.formulario, target: '_blank' }, ic('equipe'), 'Registrar presença da equipe'));
-  if (d.notas || d.certidoes) esquerda.append(blocoAtencao(d));
+  if (d.certidoes) esquerda.append(blocoAtencao(d));
   $('#tela').className = registros ? '' : 'uma';
   $('#tela').replaceChildren(esquerda, ...(registros ? [registros] : []));
 }
@@ -784,18 +807,18 @@ function blocoAtencao(d) {
     ...(d.notas || []).filter(n => n.status !== 'Conferida').map(n => ['Nota ' + (n.numero || 'ilegível') + ', ' + n.fornecedor, n.motivos, falar(n), n.status === 'Revisar']),
     ...(d.certidoes || []).filter(c => c.situacao !== 'Em dia').sort((a, b) => a.dias - b.dias).map(c => [c.certidao + ', ' + c.fornecedor, prazo(c), null, c.dias >= 0])
   ];
-  return el('section', { style: 'margin-top:26px' }, el('h2', {}, 'Precisa de atenção'),
+  return el('section', { className: 'atencao' }, el('h2', {}, 'Precisa de atenção'),
     itens.length ? el('ul', {}, ...itens.slice(0, 5).map(([a, b, c, leve]) => el('li', { className: 'aviso' + (leve ? ' amb' : '') }, ic('alerta'), el('div', {}, el('b', {}, a), el('span', { className: 'leve' }, b), c))))
       : el('p', { className: 'livre' }, ic('certo'), 'Nada pendente agora'));
 }
 const prazo = (c) => c.dias < 0 ? 'Vencida há ' + dias(-c.dias) : c.dias === 0 ? 'Vence hoje' : 'Vence em ' + dias(c.dias);
-const falar = (n) => n.status === 'Conferida' || !n.contato ? null : el('p', { className: 'falar' }, 'Fale com quem enviou: ', el('b', {}, n.contato));
+const falar = (n) => n.status === 'Conferida' || !n.contato ? null : el('p', { className: 'falar' }, perfil === 'Campo' ? 'Fale com o fiscal: ' : 'Fale com quem enviou: ', el('b', {}, n.contato));
 const selo = (ok, t, leve) => el('span', { className: 'selo' + (ok ? '' : leve ? ' amb' : ' at') }, ic(ok ? 'certo' : 'alerta'), t);
 const par = (a, b) => el('div', { className: 'par' }, el('b', {}, a), b == null ? null : el('span', { className: 'num' }, b));
 
 function blocoRegistros(d) {
   const partes = {};
-  if (d.notas) partes.Notas = [d.notas, d.acoes.includes('enviarNota') ? 'Nenhuma nota ainda. Envie a primeira pelo botão amarelo.' : 'Nenhuma nota ainda. Elas aparecem aqui quando o campo ou o fiscal enviam.', n => el('li', {}, par(n.fornecedor, rs(n.total)),
+  if (d.notas) partes.Notas = [d.notas, d.acoes.includes('enviarNota') ? 'Nenhuma nota ainda. Envie a primeira pelo botão amarelo.' : 'Nenhuma nota ainda. Elas aparecem aqui quando o campo envia.', n => el('li', {}, par(n.fornecedor, rs(n.total)),
     el('p', { className: 'leve' }, 'Nota ' + (n.numero || 'ilegível') + (n.obra ? ', ' + n.obra : '')), selo(n.status === 'Conferida', n.status === 'Conferida' ? 'Conferida' : n.motivos, n.status === 'Revisar'), falar(n),
     n.status !== 'Conferida' ? el('div', { className: 'acoes' }, d.acoes.includes('excluirNota') ? el('button', { className: 'termo fora', onclick: (e) => excluir(e.currentTarget, n) }, ic('lixo'), n.motivos.includes('já lançada') ? 'Excluir duplicada' : 'Excluir nota') : null) : el('div', {}, n.termo ? el('a', { className: 'termo', href: n.termo, target: '_blank' }, ic('papel'), 'Abrir termo de recebimento')
       : d.acoes.includes('gerarTermo') ? el('button', { className: 'termo', onclick: (e) => termo(e.currentTarget, n.chave) }, ic('papel'), 'Gerar termo de recebimento') : null))];
@@ -805,6 +828,7 @@ function blocoRegistros(d) {
   if (!nomes.length) return null;
   if (!partes[aba]) aba = nomes[0];
   const corpo = el('div', { role: 'tabpanel' });
+  if (nomes.length === 1) { const [itens, vazio, f] = partes[aba]; return el('section', {}, el('h2', {}, d.acoes.includes('verMinhasNotas') ? 'Minhas notas' : aba), itens.length ? el('ul', { className: 'lista solta' }, ...itens.map(f)) : el('p', { className: 'vazio lista solta' }, vazio)); }
   const mostrar = () => { const [itens, vazio, f] = partes[aba]; corpo.replaceChildren(itens.length ? el('ul', { className: 'lista' }, ...itens.map(f)) : el('p', { className: 'vazio' }, vazio)); botoes.forEach(b => b.setAttribute('aria-selected', b.textContent === aba)); };
   const botoes = nomes.map(n => el('button', { type: 'button', role: 'tab', onclick: () => { aba = n; mostrar(); } }, n));
   mostrar();
@@ -883,6 +907,7 @@ abrir();
 .atalhos small{display:block;font-size:14px;font-weight:400;margin-top:2px}
 .atalhos button.envio{background:var(--sinal);border-color:var(--sinal);color:var(--tinta)}
 .atalhos button.envio:hover{background:#FFDA52}
+.atalhos button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--planta)}
 .atalhos :focus-visible{outline-color:#fff}
 .ocupado .atalhos button{opacity:.6;pointer-events:none}
 @media(min-width:820px){.atalhos{position:sticky;top:0;z-index:5;padding:11px 28px}.atalhos p{margin-bottom:8px}.atalhos .botoes{grid-template-columns:repeat(6,1fr)}}
@@ -912,14 +937,17 @@ dialog h2{margin-bottom:4px}
   <label class="campo">Presença<select id="pTipo"><option>Integral</option><option>Meio período</option><option>Falta</option></select></label>
   <div class="rodape-dialogo"><button class="principal" type="submit">Enviar presença</button><button class="fechar" type="button">Cancelar</button></div></form></dialog>
 <script>
+window.trocaNoTopo = true;
 (() => {
   const q = (s) => document.querySelector(s);
+  const topoOriginal = topo;
+  window.topo = (d) => { topoOriginal(d); const v = painel ? 'painel' : d.perfil; document.querySelectorAll('[data-visao]').forEach(b => b.setAttribute('aria-pressed', b.dataset.visao === v)); };
   const mostrar = () => q('.topo').scrollIntoView({ behavior: 'smooth' });
   const simular = async (nota) => {
     // Cada simulação tem sempre o mesmo resultado: tira a cópia anterior da nota antes de enviar de novo.
     const linhas = servicosDemo.abas.Notas.a.d, alvo = { n1: 1042, n2: 877, n3: '' }[nota];
     for (let i = linhas.length - 1; i > 0; i--) if (linhas[i][1] === alvo) linhas.splice(i, 1);
-    if (painel || !dados.acoes.includes('enviarNota')) { painel = false; perfil = 'Campo'; laudo = null; await abrir(); }
+    if (painel || perfil !== 'Campo') { painel = false; perfil = 'Campo'; laudo = null; await abrir(); }
     mostrar(); ocupado(true);
     await enviar(new File([nota], 'nota', { type: nota === 'n1' ? 'application/pdf' : 'image/jpeg' })); ocupado(false);
   };
