@@ -24,4 +24,4 @@ test('repasse: meio período, falta, adiantamento e lançamento repetido', () =>
   assert.deepStrictEqual(R.calcularRepasses(r, [{ nome: 'Ana', diaria: 200, adiantamento: 50 }]), [{ nome: 'Ana', diarias: 1.5, bruto: 300, adiantamento: 50, repasse: 250 }]);
   assert.throws(() => R.calcularRepasses([{ nome: 'Ana', data: 'x', presenca: 'Talvez' }], []));
 });
-test('permissões por perfil', () => { assert.ok(!R.pode('Campo', 'verRepasses')); assert.ok(!R.pode('Campo', 'gerarTermo')); assert.ok(R.pode('Diretoria', 'verRepasses')); assert.ok(!R.pode('Inexistente', 'enviarNota')); });
+test('permissões por perfil', () => { assert.ok(!R.pode('Campo', 'verRepasses')); assert.ok(!R.pode('Campo', 'gerarTermo')); assert.ok(R.pode('Fiscal', 'verRepasses')); assert.ok(R.pode('Diretoria', 'verPainel')); assert.ok(!R.pode('Diretoria', 'enviarNota')); assert.ok(!R.pode('Diretoria', 'excluirNota')); assert.ok(!R.pode('Inexistente', 'enviarNota')); });
