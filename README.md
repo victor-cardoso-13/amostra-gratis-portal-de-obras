@@ -4,23 +4,26 @@ Protótipo de gestão de obras dentro do Google Workspace: portal no celular, le
 
 ![Demonstração do portal](docs/demonstracao.gif)
 
-[Ver o vídeo em alta qualidade](docs/demonstracao.mp4) (38 segundos)
+### [Abrir a demonstração navegável](https://victor-cardoso-13.github.io/amostra-gratis-portal-de-obras/)
+
+Funciona no celular e no computador, sem login. Também há um [vídeo de 43 segundos](docs/demonstracao.mp4).
 
 > Empresas, pessoas e notas são fictícias. No vídeo, o tempo de leitura foi encurtado. No teste real, cada nota levou de 4 a 6 segundos.
 
-## Comece por aqui
+## O que testar
 
-1. Abra o portal pelo link que eu enviar, ou [instale uma cópia](#como-instalar-uma-cópia), e envie as duas notas da pasta [`exemplos`](exemplos):
+Os atalhos no topo da demonstração levam direto a cada situação:
 
-| Arquivo | O que acontece |
+| Atalho | O que você vê |
 |---|---|
-| [`nota-certa.pdf`](exemplos/nota-certa.pdf) | É conferida, renomeada e arquivada |
-| [`nota-com-ponto-de-atencao.pdf`](exemplos/nota-com-ponto-de-atencao.pdf) | Vai para revisão: está R$ 360,00 acima do pedido de compra |
+| Simular envio da nota 1 | [A nota](exemplos/nota-certa.pdf) passa em todas as conferências. Envie de novo e ela é barrada como repetida |
+| Simular envio da nota 2 | [A nota](exemplos/nota-com-ponto-de-atencao.pdf) vai para revisão: está R$ 360,00 acima do pedido |
+| Simular foto ilegível | [A foto borrada](exemplos/nota-ilegivel.jpg) não passa, e a tela mostra com quem falar |
+| Ver painel da diretoria | A prévia do que será montado no Looker Studio, já com as notas enviadas |
+| Ver visão do campo | Só o envio de notas e a presença da equipe |
+| Ver visão do contábil | Notas e certidões, sem acesso aos repasses |
 
-2. **No topo da tela, toque em "Painel executivo".** É a prévia do que a diretoria vai ver no Looker Studio. As notas conferidas já entram nos números do mês.
-3. Volte em "Portal" e troque o perfil em "Ver como" para ver a tela de cada equipe.
-
-A segunda nota também está em [versão de foto](exemplos/nota-com-ponto-de-atencao-foto.jpg), torta e com sombra, para testar a leitura pelo celular.
+Na demonstração, a leitura das notas e os serviços do Google são simulados no navegador. A tela e as regras são as mesmas do sistema em Apps Script.
 
 ![Nota em revisão no celular e painel executivo](docs/telas.png)
 
@@ -28,13 +31,14 @@ A segunda nota também está em [versão de foto](exemplos/nota-com-ponto-de-ate
 
 - **Notas fiscais:** lê PDF ou foto, valida a chave de acesso e o CNPJ e compara com fornecedor, pedido e notas já lançadas. O que não bate vai para revisão, com o motivo.
 - **Arquivos:** renomeia no padrão `data_NF-número_fornecedor_valor` e guarda na pasta certa do Drive.
+- **Contato direto:** toda nota em revisão mostra o e-mail de quem enviou, para resolver sem procurar.
 - **Notas repetidas:** são barradas e podem ser excluídas. O arquivo vai para a lixeira e a exclusão fica registrada.
 - **Certidões:** uma verificação diária registra o que venceu ou vence em até 30 dias.
 - **Presença e repasses:** o Google Forms alimenta o cálculo de diárias, faltas e adiantamentos.
 - **Termo de recebimento:** gerado em PDF a partir da nota conferida.
 - **Perfis:** Campo, Compras, Logística, Fiscal e Diretoria. O servidor confere a permissão a cada ação.
 
-Testei as notas de exemplo na minha conta Google, no computador e no celular.
+Testei o sistema real na minha conta Google, com notas fictícias, no computador e no celular.
 
 ## O que depende da sua empresa
 
@@ -46,15 +50,6 @@ O acesso por QR Code no celular está **100% condicionado às regras de seguran�
 - O envio dos alertas por e-mail. Aqui eles são registrados na planilha.
 - A leitura de certidões em PDF.
 - Notas reais. Os exemplos têm layout simples, então a leitura precisa ser validada com as notas dos seus fornecedores.
-
-## Como instalar uma cópia
-
-1. Crie um projeto em [script.google.com](https://script.google.com) e copie os arquivos de `src`, inclusive o `appsscript.json`.
-2. Ajuste empresa, CNPJ e obras em `CONFIG`, no arquivo `Instalacao.js`.
-3. Rode a função `instalar` uma vez. Ela cria as pastas, a planilha e o formulário.
-4. Implante como app da Web, com acesso restrito à sua organização, e cadastre os usuários na aba `Usuarios`.
-
-Cada obra ou empresa pode ter a sua cópia.
 
 ## Testes
 

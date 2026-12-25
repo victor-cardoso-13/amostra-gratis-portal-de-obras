@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de Obras: demonstração</title>
+<meta name="description" content="Demonstração navegável de um portal de obras em Google Workspace, com dados fictícios.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--planta:#1B45C4;--planta-fundo:#12329A;--tinta:#101C3A;--cinza:#5A6478;--concreto:#E9ECF0;--papel:#fff;--traco:#CDD3DD;--sinal:#FFD026;--certo:#08704A;--certo-claro:#E0F2EA;--atencao:#B4300F;--atencao-claro:#FBE8E2;
+  --titulo:'Barlow Semi Condensed','Arial Narrow',sans-serif;--texto:Barlow,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--concreto);color:var(--tinta);font:400 17px/1.45 var(--texto);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+button,select{font:inherit;color:inherit}
+a{color:var(--planta)}
+:focus-visible,.acao:focus-within{outline:3px solid var(--tinta);outline-offset:3px}
+.icone{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Topo: prancha de projeto */
+.topo{position:relative;overflow:hidden;color:#fff;background-color:var(--planta);
+  background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:22px 22px;background-position:-1px -1px;border-bottom:5px solid var(--sinal)}
+.topo .dentro{position:relative;max-width:1080px;margin:0 auto;padding:18px 20px 30px;min-height:206px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.marca{display:flex;align-items:center;gap:11px}
+.marca svg{width:44px;height:40px;flex:none}
+.marca b{display:block;font:700 21px/1 var(--titulo);letter-spacing:.005em}
+.marca span{display:block;font-size:14px;line-height:1.25;opacity:.85}
+.obra{position:absolute;right:-36px;bottom:0;height:134px;opacity:.75;pointer-events:none}
+.topo h1{font:700 34px/1.02 var(--titulo);max-width:9.5em;position:relative}
+.topo .perfil{margin-top:9px;position:relative;font-size:16px}
+.ver{position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:9px;font-size:16px}
+.ver select{appearance:none;background:rgba(9,28,96,.55);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:4px;padding:7px 32px 7px 11px;font-weight:600;min-height:40px}
+.ver option{color:#101C3A}
+.ver .icone{position:absolute;right:8px;width:17px;height:17px;pointer-events:none}
+.topo :focus-visible{outline-color:var(--sinal)}
+
+main{max-width:1080px;margin:0 auto;padding:18px 16px 56px;display:grid;gap:26px;align-items:start}
+h2{font:700 23px/1.15 var(--titulo);margin-bottom:11px}
+
+/* Troca de tela e carregamento */
+#quem{display:flex;flex-direction:column;align-items:flex-start}
+.telas{display:inline-flex;margin-top:12px;position:relative;background:rgba(9,28,96,.55);border:1px solid rgba(255,255,255,.55);border-radius:4px;overflow:hidden}
+.telas button{border:0;background:none;color:#fff;min-height:40px;padding:0 13px;font-weight:600;font-size:16px;cursor:pointer}
+.telas button[aria-pressed=true]{background:#fff;color:var(--planta)}
+.telas button:focus-visible{outline-offset:-3px}
+.gira{display:inline-block;width:18px;height:18px;flex:none;border:3px solid rgba(255,255,255,.35);border-top-color:var(--sinal);border-radius:50%;animation:girar .8s linear infinite;visibility:hidden}
+.ocupado .gira{visibility:visible}
+.ocupado #tela{opacity:.5;pointer-events:none}
+@keyframes girar{to{transform:rotate(1turn)}}
+
+/* Ação principal */
+.acao{display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:14px 18px;background:var(--sinal);border:0;border-radius:6px;cursor:pointer;text-align:left}
+.acao .icone{width:32px;height:32px}
+.acao b{display:block;font:700 23px/1.1 var(--titulo)}
+.acao small{display:block;font-size:15px;line-height:1.3}
+.acao:hover{background:#FFDA52}
+.acao input{position:absolute;opacity:0;width:1px;height:1px}
+.segunda{display:flex;align-items:center;gap:12px;margin-top:10px;min-height:56px;padding:10px 18px;border:2px solid var(--planta);border-radius:6px;color:var(--planta);background:var(--papel);font-weight:600;text-decoration:none}
+.segunda:hover{background:#F1F4FD}
+
+/* Leitura e resultado */
+.leitura{background:var(--papel);border-radius:6px;padding:26px 20px;display:flex;align-items:center;gap:20px}
+.folha{position:relative;width:58px;height:76px;flex:none;border:2px solid var(--planta);border-radius:3px;overflow:hidden;background:repeating-linear-gradient(#fff 0 8px,#CFD9F7 8px 11px)}
+.folha::after{content:"";position:absolute;left:0;right:0;height:5px;background:var(--planta);animation:ler 1.5s ease-in-out infinite alternate}
+@keyframes ler{from{top:0}to{top:67px}}
+.leitura b{font:700 23px/1.1 var(--titulo)}
+.laudo{background:var(--papel);border-radius:6px;overflow:hidden}
+.laudo .faixa{display:flex;gap:12px;align-items:center;padding:15px 18px;color:#fff;background:var(--certo)}
+.laudo.rev .faixa{background:var(--atencao)}
+.faixa .icone{width:29px;height:29px;stroke-width:2.6}
+.faixa b{display:block;font:700 23px/1.1 var(--titulo)}
+.faixa span{display:block;line-height:1.3}
+.laudo .corpo{padding:17px 18px 18px}
+.valor{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:13px;border-bottom:1px solid var(--traco)}
+.valor b{font-weight:600;line-height:1.25}
+.num{font:700 21px/1.2 var(--titulo);white-space:nowrap;font-variant-numeric:tabular-nums}
+.itens{padding:12px 0 4px}
+.itens li{display:flex;gap:10px;align-items:center;padding:4px 0;color:var(--certo)}
+.itens li span{color:var(--tinta)}
+.itens li.nao{color:var(--atencao)}.itens li.nao span{color:var(--atencao);font-weight:600}
+.arquivo{font-size:15px;color:var(--cinza);overflow-wrap:anywhere;margin-top:8px}
+.leve{color:var(--cinza);font-size:15px;line-height:1.35}
+
+/* Atenção */
+.aviso{display:flex;gap:12px;padding:12px 14px;background:var(--papel);border-left:5px solid var(--atencao);margin-bottom:6px}
+.aviso .icone{color:var(--atencao);margin-top:1px}
+.aviso b{display:block;font-weight:600;line-height:1.3}
+.livre{display:flex;gap:10px;align-items:center;color:var(--certo);font-weight:500}
+
+/* Painel executivo */
+.acoes{display:flex;flex-wrap:wrap;align-items:center}.grafico text{font-size:21px!important}
+main.painel{grid-template-columns:minmax(0,1fr);gap:14px}
+.previa{background:#DDE5FB;border-left:5px solid var(--planta);padding:11px 15px;font-size:16px}
+.filtro{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filtro select{min-height:42px;border:1px solid #9AA5B8;border-radius:4px;background:#fff;padding:0 10px;font-weight:600}
+.filtro .leve{margin-left:auto}
+.numeros{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--papel);border-radius:6px;padding:17px 18px}
+.numeros p{font-size:15px;line-height:1.3;color:var(--cinza)}
+.numeros b{display:block;font:700 27px/1.15 var(--titulo);color:var(--tinta)}
+.bloco{background:var(--papel);border-radius:6px;padding:17px 18px}
+.bloco h2{font-size:21px;margin:0}
+.chave{display:flex;gap:18px;font-size:15px;color:var(--cinza);margin:5px 0 8px}
+.chave span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--planta);margin-right:6px}
+.chave span.meta::before{height:3px;width:16px;background:var(--tinta);vertical-align:4px;border-radius:0}
+.grafico{position:relative}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico text{font:500 13px var(--texto);fill:var(--cinza)}
+.grafico .rot{font-weight:600;fill:var(--tinta)}
+.grafico rect.alvo{fill:transparent}.grafico g:focus{outline:none}.grafico g:hover .alvo,.grafico g:focus .alvo{fill:rgba(27,69,196,.07)}
+.dica{position:absolute;top:0;background:var(--tinta);color:#fff;padding:8px 11px;border-radius:4px;font-size:14px;line-height:1.4;pointer-events:none;white-space:nowrap;transform:translateX(-50%)}
+.barra{margin-top:14px}
+.barra .par{margin-bottom:5px}
+.trilho{height:14px;background:#DDE5FB;border-radius:0 4px 4px 0;overflow:hidden}
+.trilho i{display:block;height:100%;background:var(--planta);border-radius:0 4px 4px 0}
+details{margin-top:10px;font-size:15px}summary{cursor:pointer;color:var(--planta);font-weight:600;min-height:28px}
+table{border-collapse:collapse;width:100%;margin-top:6px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:5px 0;border-bottom:1px solid var(--traco)}th:first-child,td:first-child{text-align:left}
+.bloco ul.lista{margin:8px -18px -10px}
+@media(min-width:820px){main.painel{grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}main.painel>*{grid-column:span 12}.numeros{grid-template-columns:repeat(4,1fr)}.numeros b{font-size:33px}main.painel>.g7{grid-column:span 7}main.painel>.g5{grid-column:span 5;align-self:stretch}.grafico text{font-size:13px!important}}
+
+.falar{font-size:15px;line-height:1.4;margin-top:6px;overflow-wrap:anywhere}.falar b{display:block;font-weight:600}
+
+/* Registros */
+.abas{display:flex;border-bottom:2px solid var(--traco);margin-bottom:0}
+.abas button{flex:1;min-height:50px;border:0;background:none;cursor:pointer;font:600 18px/1 var(--titulo);color:var(--cinza);border-bottom:4px solid transparent;margin-bottom:-2px;padding:0 6px}
+.abas button[aria-selected=true]{color:var(--planta);border-color:var(--planta)}
+.lista{background:var(--papel);border-radius:0 0 6px 6px}
+.lista li{padding:14px 18px;border-bottom:1px solid var(--traco)}
+.lista li:last-child{border:0}
+.par{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.par>b{font-weight:600;line-height:1.25}
+.selo{display:inline-flex;align-items:flex-start;gap:6px;margin-top:7px;padding:3px 9px 3px 7px;border-radius:3px;background:var(--certo-claro);color:var(--certo);font-size:15px;font-weight:600;line-height:1.35}
+.selo.at{background:var(--atencao-claro);color:var(--atencao)}
+.selo .icone{margin-top:2px;width:16px;height:16px;stroke-width:3}
+.termo{display:inline-flex;align-items:center;gap:7px;margin:9px 0 0;padding:0;min-height:36px;border:0;background:none;color:var(--planta);font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.termo .icone{width:19px;height:19px}
+.termo.fora{color:var(--atencao);margin-right:18px}
+.vazio{padding:26px 18px;background:var(--papel);color:var(--cinza);border-radius:0 0 6px 6px}
+.erro{color:var(--atencao);font-weight:500;margin-top:10px}
+
+footer{max-width:1080px;margin:0 auto;padding:0 20px 28px;color:var(--cinza);font-size:15px}
+@media(min-width:820px){
+  .topo h1{font-size:46px}
+  footer{padding:0 28px 32px}
+  .topo .dentro{min-height:250px;padding:26px 28px 34px}.topo h1{font-size:46px}.obra{height:232px;opacity:.8;right:28px}.marca b{font-size:24px}
+  main{grid-template-columns:400px 1fr;gap:36px;padding:28px 28px 70px}main.uma{grid-template-columns:minmax(0,520px)}
+}
+@media(prefers-reduced-motion:reduce){.gira{animation-duration:3s}.folha::after{animation:none;top:32px}}
+</style>
+</head>
+<body>
+<div class="atalhos"><div class="dentro"><p><b>Demonstração.</b> Toque para testar. Tudo roda no seu navegador e nada é gravado.</p><div class="botoes">
+<button class="envio" data-nota="n1">Simular envio da nota 1</button><button class="envio" data-nota="n2">Simular envio da nota 2</button>
+<button class="envio" data-nota="n3">Simular foto ilegível</button><button data-visao="painel">Ver painel da diretoria</button>
+<button data-visao="Campo">Ver visão do campo</button><button data-visao="Fiscal">Ver visão do contábil</button></div></div></div>
+<header class="topo"><div class="dentro">
+  <svg class="obra" viewBox="0 0 330 240" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">
+    <path d="M60 240V34M72 240V34M60 34h12M60 60l12-13M60 86l12-26M60 112l12-26M60 138l12-26M60 164l12-26M60 190l12-26M60 216l12-26M60 240l12-24"/>
+    <path d="M14 34h226M14 24h200l26 10M66 34V8M66 8L14 24M66 8l130 16M14 24v18h20V34M30 24l10 10 10-10M80 24l10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10"/>
+    <path d="M206 34v42M194 84l12-8 12 8M190 84h32v7h-32z"/>
+    <path d="M118 240V116h188v124M118 116h188M112 146h200M112 177h200M112 208h200M165 240V104M212 240V104M259 240V104M118 116v-12M306 116v-12"/>
+    <path d="M130 156h12v13h-12zM146 156h12v13h-12zM177 156h12v13h-12zM130 187h12v13h-12zM146 187h12v13h-12zM177 187h12v13h-12zM193 187h12v13h-12zM224 187h12v13h-12zM130 218h12v22h-12zM177 218h24v22h-24zM224 218h12v13h-12zM240 218h12v13h-12zM271 218h12v13h-12z" stroke-width="1.5"/>
+  </svg>
+  <div class="marca">
+    <svg viewBox="0 0 44 40" role="img" aria-label="Logo Horizonte"><path d="M9 3h8v34H9zM27 11h8v26h-8z" fill="#fff"/><path d="M0 21h44v6H0z" fill="#FFD026"/></svg>
+    <div><b>Horizonte</b><span>Construtora</span></div>
+  </div>
+  <div><h1>Portal de Obras</h1><div id="quem"><p class="perfil">Abrindo...</p></div></div>
+</div></header>
+<main id="tela" class="uma"></main>
+<footer>Demonstração. Empresas, pessoas e notas são fictícias.</footer>
+<script>
+// Simula só o necessário do Google (Drive, Planilhas, Forms), em memória.
+// Usado pelos testes automáticos e pela demonstração navegável. Não substitui o teste na conta real.
+function servicosSimulados(textos, urlDoArquivo) {
+  const props = {}, abas = {}, arquivos = []; let id = 0;
+  const range = (a, l, c, nl, nc) => ({
+    setNumberFormat() { return this; }, setFontWeight() { return this; }, setBackground() { return this; }, setFontColor() { return this; },
+    setValues(v) { if (v.length !== nl || v[0].length !== nc) throw new Error('tamanho do intervalo'); v.forEach((r, i) => { a.d[l - 1 + i] = a.d[l - 1 + i] || []; r.forEach((x, j) => a.d[l - 1 + i][c - 1 + j] = x); }); return this; },
+    setValue(v) { a.d[l - 1][c - 1] = v; }, clearContent() { a.d.splice(l - 1, nl); }
+  });
+  const aba = (n) => { const a = { n, d: [] }; return { a, getMaxRows: () => 1000, setFrozenRows() {}, getLastRow: () => a.d.length, deleteRow: (l) => a.d.splice(l - 1, 1), getRange: (l, c, nl = 1, nc = 1) => range(a, l, c, nl, nc), getDataRange: () => ({ getValues: () => a.d.map(r => r.slice()) }) }; };
+  const ss = { getId: () => 'SS', insertSheet: (n) => abas[n] = aba(n), deleteSheet() {}, getSheets: () => [{}], getSheetByName: (n) => abas[n] };
+  const pasta = (n) => ({ getId: () => n, getUrl: () => 'url/' + n, createFolder: pasta, createFile: (b) => { const url = (urlDoArquivo && urlDoArquivo(b.nome)) || 'https://drive.google.com/file/d/arquivoficticio' + String(++id).padStart(12, '0') + '/view'; arquivos.push({ pasta: n, nome: b.nome }); return { getUrl: () => url }; } });
+  const blob = (dados, tipo, nome) => ({ dados, tipo, nome, getContentType() { return this.tipo; }, setName(x) { this.nome = x; return this; } });
+  const arq = { moveTo() {}, setTrashed() {}, getAs: () => blob('', 'application/pdf', '') };
+  const par = { setHeading() { return this; }, setItalic() { return this; } };
+  const gat = () => { const g = { forForm: () => g, onFormSubmit: () => g, timeBased: () => g, everyDays: () => g, atHour: () => g, create() {} }; return g; };
+  const item = () => { const i = { setTitle: () => i, setChoiceValues: () => i, setRequired: () => i }; return i; };
+  const estado = { email: 'dono@exemplo.com' };
+  const servicos = {
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null, setProperty: (k, v) => props[k] = v, setProperties: (o) => Object.assign(props, o) }) },
+    DriveApp: { createFolder: pasta, getFolderById: pasta, getFileById: () => arq },
+    SpreadsheetApp: { create: () => ss, openById: () => ss, flush() {} },
+    FormApp: { create: () => ({ setDescription() { return this; }, getId: () => 'F', addDateItem: item, addListItem: item, addMultipleChoiceItem: item, getPublishedUrl: () => 'url/form' }) },
+    ScriptApp: { newTrigger: gat }, LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    Session: { getActiveUser: () => ({ getEmail: () => estado.email }), getEffectiveUser: () => ({ getEmail: () => 'dono@exemplo.com' }) },
+    Utilities: { formatDate: (d, z, f) => { const s = new Date(d - 3 * 36e5).toISOString(); return f === 'HH:mm' ? s.slice(11, 16) : f === 'yyyy-MM-dd' ? s.slice(0, 10) : s.slice(0, 16).replace('T', ' '); }, base64Decode: (b) => b, newBlob: blob },
+    Drive: { Files: { create: (m, b) => ({ id: b.dados }) } },
+    DocumentApp: { ParagraphHeading: { HEADING1: 1 }, openById: (i) => ({ getBody: () => ({ getText: () => textos[i] }) }), create: () => ({ getId: () => 'D', saveAndClose() {}, getBody: () => ({ appendParagraph: () => par, appendTable() {} }) }) }
+  };
+  return { servicos, abas, arquivos, estado };
+}
+if (typeof module !== 'undefined') module.exports = servicosSimulados;
+
+const servidorDemo = (function ({ PropertiesService, DriveApp, SpreadsheetApp, FormApp, ScriptApp, LockService, Session, Utilities, Drive, DocumentApp }) {
+/**
+ * Regras de negócio puras: não chamam nenhum serviço do Google.
+ * Por isso rodam também no Node, onde são testadas (tests/regras.test.js).
+ */
+
+function soDigitos(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
+
+function cnpjValido(v) {
+  var c = soDigitos(v);
+  if (c.length !== 14 || /^(\d)\1+$/.test(c)) return false;
+  var dv = function (base) {
+    var peso = base.length - 7, soma = 0;
+    for (var i = 0; i < base.length; i++) {
+      soma += Number(base[i]) * peso--;
+      if (peso < 2) peso = 9;
+    }
+    var r = soma % 11;
+    return r < 2 ? 0 : 11 - r;
+  };
+  var d1 = dv(c.slice(0, 12));
+  return c.slice(12) === '' + d1 + dv(c.slice(0, 12) + d1);
+}
+
+/** Dígito verificador da chave de acesso (módulo 11, pesos de 2 a 9 da direita para a esquerda). */
+function dvChave(base43) {
+  var soma = 0, peso = 2;
+  for (var i = base43.length - 1; i >= 0; i--) {
+    soma += Number(base43[i]) * peso;
+    peso = peso === 9 ? 2 : peso + 1;
+  }
+  var r = soma % 11;
+  return r < 2 ? 0 : 11 - r;
+}
+
+function chaveValida(chave) {
+  var c = soDigitos(chave);
+  return c.length === 44 && dvChave(c.slice(0, 43)) === Number(c[43]);
+}
+
+/** A chave já carrega CNPJ, série e número: serve para conferir o que foi lido no documento. */
+function lerChave(chave) {
+  var c = soDigitos(chave);
+  return {
+    anoMes: '20' + c.slice(2, 4) + '-' + c.slice(4, 6),
+    cnpjEmitente: c.slice(6, 20),
+    serie: Number(c.slice(22, 25)),
+    numero: Number(c.slice(25, 34))
+  };
+}
+
+function lerValor(txt) {
+  if (typeof txt === 'number') return txt;
+  var m = String(txt || '').match(/\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}/);
+  return m ? Number(m[0].replace(/\./g, '').replace(',', '.')) : null;
+}
+
+/** dd/mm/aaaa -> aaaa-mm-dd; devolve null se a data não existe. */
+function lerData(txt) {
+  var m = String(txt || '').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if (!m) return null;
+  var d = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1]));
+  if (d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[1]) return null;
+  return m[3] + '-' + m[2] + '-' + m[1];
+}
+
+function semAcento(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+
+function depoisDe(texto, rotulo, padrao, alcance) {
+  var i = texto.search(rotulo);
+  if (i < 0) return null;
+  var m = texto.slice(i, i + (alcance || 160)).match(padrao);
+  return m ? m[0] : null;
+}
+
+/** Lê o texto de um DANFE (PDF ou foto já convertidos em texto pelo OCR do Drive). */
+function extrairNota(textoOriginal) {
+  var t = semAcento(textoOriginal).toUpperCase();
+  var nota = { chave: null, numero: null, cnpjEmitente: null, cnpjDestinatario: null, emissao: null, total: null, pedido: null };
+
+  var candidatas = t.match(/(?:\d[ .\-\n]*){44}/g) || [];
+  for (var i = 0; i < candidatas.length; i++) {
+    if (chaveValida(candidatas[i])) { nota.chave = soDigitos(candidatas[i]); break; }
+  }
+  if (nota.chave) {
+    var k = lerChave(nota.chave);
+    nota.numero = k.numero;
+    nota.cnpjEmitente = k.cnpjEmitente;
+  }
+
+  var cnpjs = (t.match(/\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/g) || []).map(soDigitos);
+  if (!nota.cnpjEmitente && cnpjs.length) nota.cnpjEmitente = cnpjs[0];
+  nota.cnpjDestinatario = cnpjs.filter(function (c) { return c !== nota.cnpjEmitente; })[0] || null;
+
+  if (nota.numero == null) {
+    var n = depoisDe(t, /\bN[O.º°]*\s*[:.]?\s*\d/, /\d[\d.]*/, 30);
+    if (n) nota.numero = Number(soDigitos(n));
+  }
+  nota.emissao = lerData(depoisDe(t, /DATA D[AE] EMISSAO/, /\d{2}\/\d{2}\/\d{4}/));
+  nota.total = lerValor(depoisDe(t, /VALOR TOTAL DA NOTA/, /\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}/));
+  var p = depoisDe(t, /PEDIDO/, /PC-\d+/);
+  nota.pedido = p || null;
+  return nota;
+}
+
+/**
+ * Confere a nota contra cadastro, pedido de compra e notas já lançadas.
+ * Nunca corrige sozinha: o que não bate vira motivo de revisão para uma pessoa.
+ */
+function validarNota(nota, ctx) {
+  var motivos = [], itens = [];
+  var conferir = function (item, problemas) {
+    problemas = problemas.filter(Boolean);
+    itens.push({ item: item, ok: !problemas.length });
+    motivos = motivos.concat(problemas);
+  };
+  var pedido = nota.pedido ? ctx.pedidos[nota.pedido] : null;
+  var dif = pedido && nota.total != null ? nota.total - pedido.valor : 0;
+
+  conferir('Leitura do documento', [
+    !nota.chave && 'Chave de acesso não foi lida',
+    !nota.emissao && 'Data de emissão não foi lida',
+    nota.total == null && 'Valor total não foi lido',
+    nota.emissao && nota.emissao > ctx.hoje && 'Data de emissão no futuro'
+  ]);
+  conferir('Fornecedor cadastrado', [
+    !cnpjValido(nota.cnpjEmitente) ? 'CNPJ do fornecedor inválido' : !ctx.fornecedores[nota.cnpjEmitente] && 'Fornecedor sem cadastro'
+  ]);
+  conferir('Emitida para a empresa', [nota.cnpjDestinatario !== ctx.cnpjEmpresa && 'Nota emitida para outro CNPJ']);
+  conferir('Primeira vez que é enviada', [nota.chave && ctx.chavesLancadas.indexOf(nota.chave) >= 0 && 'Nota já lançada']);
+  conferir('Pedido de compra', [!pedido ? 'Pedido de compra não encontrado' : pedido.cnpj !== nota.cnpjEmitente && 'Pedido é de outro fornecedor']);
+  if (pedido && nota.total != null) {
+    conferir('Valor igual ao do pedido', [Math.abs(dif) > 0.01 && 'Valor ' + reais(Math.abs(dif)) + (dif > 0 ? ' acima' : ' abaixo') + ' do pedido']);
+  }
+  return { status: motivos.length ? 'Revisar' : 'Conferida', motivos: motivos, itens: itens };
+}
+
+function reais(n) {
+  var p = Number(n).toFixed(2).split('.');
+  return 'R$ ' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + p[1];
+}
+
+/** 2026-12-18_NF-1042_ACO-FORTE_8450-00.pdf */
+function nomePadrao(nota, fornecedor, extensao) {
+  var nome = semAcento(fornecedor || 'FORNECEDOR').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+  return [nota.emissao || 'SEM-DATA', 'NF-' + (nota.numero || 'SEM-NUMERO'), nome,
+    nota.total == null ? 'SEM-VALOR' : nota.total.toFixed(2).replace('.', '-')].join('_') + '.' + extensao;
+}
+
+function diasEntre(deIso, ateIso) {
+  return Math.round((Date.parse(ateIso + 'T00:00:00Z') - Date.parse(deIso + 'T00:00:00Z')) / 86400000);
+}
+
+function situacaoCertidao(validadeIso, hojeIso, avisoDias) {
+  var dias = diasEntre(hojeIso, validadeIso);
+  return { dias: dias, situacao: dias < 0 ? 'Vencida' : dias <= avisoDias ? 'Vence em breve' : 'Em dia' };
+}
+
+/**
+ * Frequência -> repasse. Falta = 0, meio período = 0,5, integral = 1 diária.
+ * Dois lançamentos da mesma pessoa no mesmo dia: vale o último, para não pagar em dobro.
+ */
+function calcularRepasses(registros, equipe) {
+  var peso = { 'Integral': 1, 'Meio período': 0.5, 'Falta': 0 }, porDia = {}, soma = {};
+  registros.forEach(function (r) {
+    if (!(r.presenca in peso)) throw new Error('Presença desconhecida: ' + r.presenca);
+    porDia[r.nome + '|' + r.data] = r;
+  });
+  Object.keys(porDia).forEach(function (k) {
+    var r = porDia[k];
+    soma[r.nome] = (soma[r.nome] || 0) + peso[r.presenca];
+  });
+  return equipe.map(function (p) {
+    var diarias = soma[p.nome] || 0, bruto = diarias * p.diaria;
+    return { nome: p.nome, diarias: diarias, bruto: bruto, adiantamento: p.adiantamento, repasse: Math.max(0, Math.round((bruto - p.adiantamento) * 100) / 100) };
+  });
+}
+
+/** O que cada perfil pode ver e fazer. Conferido no servidor a cada chamada. */
+var PERMISSOES = {
+  'Campo': ['enviarNota', 'presenca'],
+  'Compras': ['enviarNota', 'verNotas'],
+  'Logística': ['enviarNota', 'verNotas', 'gerarTermo'],
+  'Fiscal': ['enviarNota', 'verNotas', 'excluirNota', 'verCertidoes'],
+  'Diretoria': ['enviarNota', 'presenca', 'verNotas', 'excluirNota', 'verCertidoes', 'gerarTermo', 'verRepasses', 'verPainel', 'trocarPerfil']
+};
+function pode(perfil, acao) { return (PERMISSOES[perfil] || []).indexOf(acao) >= 0; }
+
+if (typeof module !== 'undefined') {
+  module.exports = { soDigitos: soDigitos, cnpjValido: cnpjValido, dvChave: dvChave, chaveValida: chaveValida, lerChave: lerChave, lerValor: lerValor, lerData: lerData, extrairNota: extrairNota, validarNota: validarNota, nomePadrao: nomePadrao, situacaoCertidao: situacaoCertidao, calcularRepasses: calcularRepasses, pode: pode, reais: reais };
+}
+
+/** Acesso à planilha. Sempre em lote: uma leitura por aba, não uma por célula. */
+var ss_;
+function base_() { return ss_ || (ss_ = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('PLANILHA'))); }
+
+function ler_(nome) {
+  var v = base_().getSheetByName(nome).getDataRange().getValues(), cab = v.shift();
+  return v.map(function (l, i) {
+    var o = { _linha: i + 2 };
+    cab.forEach(function (c, j) { o[c] = l[j]; });
+    return o;
+  });
+}
+function gravar_(nome, linhas) {
+  if (!linhas.length) return;
+  var aba = base_().getSheetByName(nome);
+  aba.getRange(aba.getLastRow() + 1, 1, linhas.length, linhas[0].length).setValues(linhas);
+}
+function trocarConteudo_(nome, linhas) {
+  var aba = base_().getSheetByName(nome);
+  if (aba.getLastRow() > 1) aba.getRange(2, 1, aba.getLastRow() - 1, ABAS[nome].length).clearContent();
+  gravar_(nome, linhas);
+}
+function agora_(fmt) { return Utilities.formatDate(new Date(), 'America/Sao_Paulo', fmt || 'yyyy-MM-dd HH:mm'); }
+function hoje_() { return agora_('yyyy-MM-dd'); }
+function pasta_(chave) { return DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty(chave)); }
+
+/** Só um envio grava por vez: evita que a mesma nota entre duas vezes ao mesmo tempo. */
+function comTrava_(f) {
+  var t = LockService.getScriptLock();
+  t.waitLock(20000);
+  try { return f(); } finally { SpreadsheetApp.flush(); t.releaseLock(); }
+}
+
+/**
+ * Rode `instalar` uma vez. Cria as pastas, a planilha e o formulário.
+ * Para replicar o sistema: copie o projeto, ajuste CONFIG e rode `instalar` de novo.
+ */
+var CONFIG = {
+  empresa: 'Construtora Horizonte (fictícia)',
+  cnpj: '99999001000159',
+  avisoCertidaoDias: 30,
+  // Endereço fictício exibido na demonstração. Deixe vazio no uso real: aparece o e-mail de quem enviou a nota.
+  contatoDemonstracao: 'joao-exemplo@horizonte.com.br',
+  obras: ['Residencial Aurora', 'Galpão Leste']
+};
+
+var ABAS = {
+  Usuarios: ['email', 'nome', 'perfil'],
+  Fornecedores: ['cnpj', 'nome'],
+  Pedidos: ['pedido', 'cnpj', 'valor', 'obra'],
+  Notas: ['recebida_em', 'numero', 'fornecedor', 'emissao', 'total', 'pedido', 'obra', 'status', 'motivos', 'arquivo', 'link', 'chave', 'enviada_por', 'termo'],
+  Certidoes: ['fornecedor', 'certidao', 'validade', 'dias', 'situacao'],
+  Equipe: ['nome', 'obra', 'diaria', 'adiantamento'],
+  Presenca: ['carimbo', 'data', 'nome', 'presenca'],
+  Repasses: ['nome', 'diarias', 'bruto', 'adiantamento', 'repasse'],
+  Alertas: ['quando', 'tipo', 'mensagem']
+};
+
+function instalar() {
+  soDono_();
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('PLANILHA')) throw new Error('Já instalado. Rode `desvincular` antes de instalar outra cópia.');
+
+  var raiz = DriveApp.createFolder('Portal de Obras - Demonstração');
+  var pasta = function (n) { return raiz.createFolder(n).getId(); };
+  var ss = SpreadsheetApp.create('Portal de Obras - Base');
+  DriveApp.getFileById(ss.getId()).moveTo(raiz);
+  Object.keys(ABAS).forEach(function (n) {
+    var aba = ss.insertSheet(n);
+    // Texto puro: impede o Sheets de transformar CNPJ e chave em número.
+    aba.getRange(1, 1, aba.getMaxRows(), ABAS[n].length).setNumberFormat('@');
+    aba.getRange(1, 1, 1, ABAS[n].length).setValues([ABAS[n]]).setFontWeight('bold').setBackground('#1F3A4D').setFontColor('#FFFFFF');
+    aba.setFrozenRows(1);
+  });
+  ss.deleteSheet(ss.getSheets()[0]);
+  ['Pedidos:C', 'Notas:E', 'Certidoes:D', 'Equipe:C', 'Equipe:D', 'Repasses:B', 'Repasses:C', 'Repasses:D', 'Repasses:E'].forEach(function (r) {
+    var p = r.split(':'); ss.getSheetByName(p[0]).getRange(p[1] + '2:' + p[1]).setNumberFormat('0.00');
+  });
+
+  props.setProperties({
+    PLANILHA: ss.getId(), PASTA_ENTRADA: pasta('1. Notas para revisar'), PASTA_CONFERIDAS: pasta('2. Notas conferidas'), PASTA_TERMOS: pasta('3. Termos de recebimento')
+  });
+  dadosFicticios_();
+
+  var form = FormApp.create('Presença no campo').setDescription('Demonstração com dados fictícios.');
+  DriveApp.getFileById(form.getId()).moveTo(raiz);
+  form.addDateItem().setTitle('Data').setRequired(true);
+  form.addListItem().setTitle('Colaborador').setChoiceValues(ler_('Equipe').map(function (p) { return p.nome; })).setRequired(true);
+  form.addMultipleChoiceItem().setTitle('Presença').setChoiceValues(['Integral', 'Meio período', 'Falta']).setRequired(true);
+  props.setProperty('FORMULARIO', form.getPublishedUrl());
+  ScriptApp.newTrigger('aoEnviarPresenca').forForm(form).onFormSubmit().create();
+  ScriptApp.newTrigger('verificarCertidoes').timeBased().everyDays(1).atHour(7).create();
+
+  verificarCertidoes();
+  atualizarRepasses_();
+  console.log('Pronto: ' + raiz.getUrl());
+}
+
+/** Esquece a instalação atual sem apagar nenhum arquivo. */
+function desvincular() {
+  soDono_();
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  PropertiesService.getScriptProperties().deleteAllProperties();
+}
+
+/** Toda função sem "_" no fim pode ser chamada pelo navegador de quem abre o portal. Estas são só do dono. */
+function soDono_() {
+  var dono = Session.getEffectiveUser().getEmail();
+  if (!dono || Session.getActiveUser().getEmail() !== dono) throw new Error('Só o dono do projeto pode fazer isto.');
+}
+
+function dadosFicticios_() {
+  gravar_('Usuarios', [[Session.getEffectiveUser().getEmail(), 'Administrador da demonstração', 'Diretoria']]);
+  gravar_('Fornecedores', [['99999002000101', 'Aço Forte Distribuidora Ltda'], ['99999003000148', 'Concreto Vale Ltda'], ['99999004000192', 'Elétrica Serrana Ltda']]);
+  gravar_('Pedidos', [['PC-301', '99999002000101', 8450, CONFIG.obras[0]], ['PC-302', '99999003000148', 10800, CONFIG.obras[0]], ['PC-303', '99999004000192', 2638.8, CONFIG.obras[1]]]);
+  var em = function (d) { return Utilities.formatDate(new Date(Date.now() + d * 864e5), 'America/Sao_Paulo', 'yyyy-MM-dd'); };
+  gravar_('Certidoes', [
+    ['Aço Forte Distribuidora Ltda', 'CND Federal', em(94), '', ''], ['Aço Forte Distribuidora Ltda', 'Regularidade do FGTS', em(12), '', ''],
+    ['Concreto Vale Ltda', 'CND Federal', em(-3), '', ''], ['Elétrica Serrana Ltda', 'Débitos trabalhistas', em(61), '', '']]);
+  gravar_('Equipe', [['Bruno Lima', CONFIG.obras[0], 220, 300], ['Carla Dias', CONFIG.obras[0], 260, 0], ['Diego Rocha', CONFIG.obras[1], 220, 150]]);
+  var p = [];
+  [['Bruno Lima', 'IIIMI'], ['Carla Dias', 'IIIII'], ['Diego Rocha', 'IFIIM']].forEach(function (x) {
+    x[1].split('').forEach(function (c, i) { p.push([em(-7 + i) + ' 07:00', em(-7 + i), x[0], { I: 'Integral', M: 'Meio período', F: 'Falta' }[c]]); });
+  });
+  gravar_('Presenca', p);
+}
+
+/** Texto do documento: o Drive converte PDF ou foto em Documento Google (OCR) e o temporário é descartado. */
+function textoDoArquivo_(blob) {
+  var doc = Drive.Files.create({ name: 'temporário - leitura', mimeType: 'application/vnd.google-apps.document' }, blob, { ocrLanguage: 'pt' });
+  try { return DocumentApp.openById(doc.id).getBody().getText(); }
+  finally { DriveApp.getFileById(doc.id).setTrashed(true); }
+}
+
+function processarNota_(blob, usuario) {
+  var extensao = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' }[blob.getContentType()];
+  if (!extensao) throw new Error('Envie um PDF ou uma foto (JPG ou PNG).');
+  var nota = extrairNota(textoDoArquivo_(blob));
+  return comTrava_(function () {
+    var fornecedores = {}, pedidos = {};
+    ler_('Fornecedores').forEach(function (f) { fornecedores[f.cnpj] = f.nome; });
+    ler_('Pedidos').forEach(function (p) { pedidos[p.pedido] = p; });
+    var r = validarNota(nota, {
+      hoje: hoje_(), cnpjEmpresa: CONFIG.cnpj, fornecedores: fornecedores, pedidos: pedidos,
+      chavesLancadas: ler_('Notas').map(function (n) { return n.chave; })
+    });
+    var fornecedor = fornecedores[nota.cnpjEmitente] || 'Sem cadastro';
+    var nome = nomePadrao(nota, fornecedor, extensao);
+    var arquivo = pasta_(r.status === 'Conferida' ? 'PASTA_CONFERIDAS' : 'PASTA_ENTRADA').createFile(blob.setName(nome));
+    gravar_('Notas', [[agora_(), nota.numero || '', fornecedor, nota.emissao || '', nota.total == null ? '' : nota.total, nota.pedido || '',
+      (pedidos[nota.pedido] || {}).obra || '', r.status, r.motivos.join('; '), nome, arquivo.getUrl(), nota.chave || '', usuario, '']]);
+    if (r.status === 'Revisar') gravar_('Alertas', [[agora_(), 'Nota fiscal', 'NF ' + (nota.numero || 'ilegível') + ': ' + r.motivos.join('; ')]]);
+    return { numero: nota.numero, fornecedor: fornecedor, total: nota.total, emissao: nota.emissao, pedido: nota.pedido, status: r.status, motivos: r.motivos, itens: r.itens, contato: usuario, arquivo: nome };
+  });
+}
+
+/** Roda todo dia às 7h. Só registra alerta quando a situação muda, para não repetir aviso. */
+function verificarCertidoes() {
+  comTrava_(function () {
+    var linhas = ler_('Certidoes'), alertas = [];
+    trocarConteudo_('Certidoes', linhas.map(function (c) {
+      var s = situacaoCertidao(c.validade, hoje_(), CONFIG.avisoCertidaoDias);
+      if (s.situacao !== c.situacao && s.situacao !== 'Em dia') {
+        alertas.push([agora_(), 'Certidão', c.fornecedor + ' - ' + c.certidao + ': ' + (s.dias < 0 ? 'vencida há ' + -s.dias : 'vence em ' + s.dias) + ' dias']);
+      }
+      return [c.fornecedor, c.certidao, c.validade, s.dias, s.situacao];
+    }));
+    gravar_('Alertas', alertas);
+  });
+}
+
+function aoEnviarPresenca(e) {
+  var r = {};
+  e.response.getItemResponses().forEach(function (i) { r[i.getItem().getTitle()] = i.getResponse(); });
+  comTrava_(function () {
+    gravar_('Presenca', [[agora_(), r['Data'], r['Colaborador'], r['Presença']]]);
+    atualizarRepasses_();
+  });
+}
+
+function atualizarRepasses_() {
+  trocarConteudo_('Repasses', calcularRepasses(ler_('Presenca'), ler_('Equipe')).map(function (x) {
+    return [x.nome, x.diarias, x.bruto, x.adiantamento, x.repasse];
+  }));
+}
+
+function criarTermo_(chave, usuario) {
+  return comTrava_(function () {
+    var n = ler_('Notas').filter(function (x) { return x.chave === chave && x.status === 'Conferida'; })[0];
+    if (!n) throw new Error('Só notas conferidas geram termo.');
+    if (n.termo) return n.termo;
+    var doc = DocumentApp.create('temporário - termo'), c = doc.getBody();
+    try {
+      c.appendParagraph('Termo de recebimento de materiais').setHeading(DocumentApp.ParagraphHeading.HEADING1);
+      c.appendParagraph(CONFIG.empresa);
+      c.appendParagraph('Documento de demonstração, com dados fictícios.').setItalic(true);
+      c.appendTable([['Obra', n.obra], ['Fornecedor', n.fornecedor], ['Nota fiscal', String(n.numero)], ['Pedido de compra', n.pedido], ['Valor', reais(n.total)], ['Recebido em', agora_('dd/MM/yyyy HH:mm')], ['Registrado por', usuario]]);
+      c.appendParagraph('\nDeclaro que os materiais da nota acima foram recebidos e conferidos.').setItalic(false);
+      c.appendParagraph('\n\n______________________________\nResponsável pelo recebimento');
+      doc.saveAndClose();
+      var pdf = pasta_('PASTA_TERMOS').createFile(DriveApp.getFileById(doc.getId()).getAs('application/pdf').setName('TERMO_NF-' + n.numero + '.pdf'));
+      base_().getSheetByName('Notas').getRange(n._linha, ABAS.Notas.indexOf('termo') + 1).setValue(pdf.getUrl());
+      return pdf.getUrl();
+    } finally { DriveApp.getFileById(doc.getId()).setTrashed(true); }
+  });
+}
+
+/** Só sai nota em revisão. O arquivo vai para a lixeira do Drive (recuperável) e a exclusão fica registrada. */
+function removerNota_(link, usuario) {
+  comTrava_(function () {
+    var n = ler_('Notas').filter(function (x) { return x.link === link; })[0];
+    if (!n) throw new Error('Esta nota já foi excluída.');
+    if (n.status !== 'Revisar') throw new Error('Nota conferida não pode ser excluída.');
+    DriveApp.getFileById(n.link.match(/[-\w]{25,}/)[0]).setTrashed(true);
+    base_().getSheetByName('Notas').deleteRow(n._linha);
+    gravar_('Alertas', [[agora_(), 'Exclusão', usuario + ' excluiu a NF ' + (n.numero || 'ilegível') + ' (' + n.motivos + ')']]);
+  });
+}
+
+/**
+ * Prévia do painel executivo. Na entrega ele é montado no Looker Studio, lendo as mesmas abas da planilha.
+ * O histórico abaixo é fictício. O mês atual soma as notas conferidas no portal, então muda a cada envio.
+ */
+var HISTORICO = [
+  { obra: 'Residencial Aurora', orcamento: 780000, previsto: [96000, 104000, 98000, 112000, 108000, 90000], realizado: [91200, 108700, 95400, 118300, 104900, 46800] },
+  { obra: 'Galpão Leste', orcamento: 410000, previsto: [38000, 52000, 61000, 57000, 49000, 44000], realizado: [36500, 49800, 66200, 55100, 47300, 21400] }
+];
+
+function abrirPainel() {
+  exigir_('verPainel');
+  var notas = ler_('Notas'), equipe = {};
+  ler_('Equipe').forEach(function (p) { equipe[p.nome] = p.obra; });
+  var hoje = hoje_().split('-'), meses = [];
+  for (var i = 5; i >= 0; i--) {
+    var m = (Number(hoje[1]) - 1 - i + 12) % 12;
+    meses.push(['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'][m]);
+  }
+  return {
+    meses: meses, atualizado: agora_('HH:mm'),
+    obras: HISTORICO.map(function (h) {
+      var soma = notas.filter(function (n) { return n.obra === h.obra && n.status === 'Conferida'; }).reduce(function (s, n) { return s + n.total; }, 0);
+      var realizado = h.realizado.slice();
+      realizado[5] += soma;
+      return { obra: h.obra, orcamento: h.orcamento, previsto: h.previsto, realizado: realizado };
+    }),
+    notas: notas.map(function (n) { return { obra: n.obra, status: n.status, total: n.total === '' ? 0 : n.total, numero: n.numero, fornecedor: n.fornecedor, motivos: n.motivos }; }),
+    repasses: ler_('Repasses').map(function (r) { return { nome: r.nome, obra: equipe[r.nome] || '', repasse: r.repasse }; }),
+    certidoes: ler_('Certidoes').map(function (c) { return { certidao: c.certidao, fornecedor: c.fornecedor, dias: c.dias, situacao: c.situacao }; })
+  };
+}
+
+function doGet() {
+  return HtmlService.createTemplateFromFile('Portal').evaluate().setTitle('Portal de Obras')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/** Quem está acessando vem da conta Google, nunca de algo digitado na tela. */
+function usuario_() {
+  var email = Session.getActiveUser().getEmail();
+  var u = email && ler_('Usuarios').filter(function (x) { return String(x.email).toLowerCase() === email.toLowerCase(); })[0];
+  if (!u) throw new Error('Sua conta não tem acesso ao portal. Fale com o administrador.');
+  return u;
+}
+function exigir_(acao) {
+  var u = usuario_();
+  if (!pode(u.perfil, acao)) throw new Error('Seu perfil não permite esta ação.');
+  return u;
+}
+
+/** Só a diretoria pode pré-visualizar a tela dos outros perfis. */
+function abrirPortal(verComo) {
+  var u = usuario_();
+  var perfil = verComo && pode(u.perfil, 'trocarPerfil') && PERMISSOES[verComo] ? verComo : u.perfil;
+  var r = { empresa: CONFIG.empresa, nome: u.nome, perfil: perfil, podeTrocar: pode(u.perfil, 'trocarPerfil'), perfis: Object.keys(PERMISSOES), acoes: PERMISSOES[perfil] };
+  if (pode(perfil, 'presenca')) r.formulario = PropertiesService.getScriptProperties().getProperty('FORMULARIO');
+  if (pode(perfil, 'verNotas')) r.notas = ler_('Notas').reverse().slice(0, 30).map(function (n) {
+    return { numero: n.numero, fornecedor: n.fornecedor, total: n.total === '' ? null : n.total, obra: n.obra, status: n.status, motivos: n.motivos, link: n.link, chave: n.chave, termo: n.termo, contato: String(n.enviada_por).indexOf('@') > 0 ? n.enviada_por : CONFIG.contatoDemonstracao };
+  });
+  if (pode(perfil, 'verCertidoes')) r.certidoes = ler_('Certidoes').map(function (c) { return { fornecedor: c.fornecedor, certidao: c.certidao, dias: c.dias, situacao: c.situacao }; });
+  if (pode(perfil, 'verRepasses')) r.repasses = ler_('Repasses').map(function (x) { return { nome: x.nome, diarias: x.diarias, repasse: x.repasse }; });
+  return r;
+}
+
+function enviarNota(arquivo) {
+  var u = exigir_('enviarNota');
+  if (!arquivo || !arquivo.base64) throw new Error('Nenhum arquivo recebido.');
+  if (arquivo.base64.length > 14e6) throw new Error('O arquivo passa de 10 MB.');
+  return processarNota_(Utilities.newBlob(Utilities.base64Decode(arquivo.base64), arquivo.tipo, 'nota'), CONFIG.contatoDemonstracao || u.email);
+}
+
+function gerarTermo(chave) { return criarTermo_(chave, exigir_('gerarTermo').nome); }
+
+function excluirNota(link) { removerNota_(String(link), exigir_('excluirNota').nome); }
+
+return { instalar, abrirPortal, abrirPainel, enviarNota, gerarTermo, excluirNota, aoEnviarPresenca };
+})(servicosSimulados({"n1":"DANFE\n\nAço Forte Distribuidora Ltda\n\nNº 000001042 Série 1\n\nCNPJ 99.999.002/0001-01\nCHAVE DE ACESSO\n\n3526 1299 9990 0200 0101 5500 1000 0010 4210 0007 2946\nDESTINATÁRIO\n\nCNPJ DO DESTINATÁRIO\n\nConstrutora Horizonte (fictícia)\n\n99.999.001/0001-59\n\nDATA DA EMISSÃO\n\nPEDIDO DE COMPRA\n\nVALOR TOTAL DA NOTA\n\n18/12/2026\n\nPC-301\n\nR$ 8.450,00\n\nDESCRIÇÃO\n\nQTD\n\nUNITÁRIO\n\nTOTAL\n\nVergalhão CA-50 10 mm\n\n200\n\n38,50\n\n7.700,00\n\nArame recozido 1 kg\n\n50\n\n15,00\n\n750,00\n\nDOCUMENTO FICTÍCIO - SEM VALOR FISCAL\n\n\f","n2":"DANFE\n\nConcreto Vale Ltda\n\nNº 000000877 Série 1\n\nCNPJ 99.999.003/0001-48\nCHAVE DE ACESSO\n\n3526 1299 9990 0300 0148 5500 1000 0008 7710 0006 1395\nDESTINATÁRIO\n\nCNPJ DO DESTINATÁRIO\n\nConstrutora Horizonte (fictícia)\n\n99.999.001/0001-59\n\nDATA DA EMISSÃO\n\nPEDIDO DE COMPRA\n\nVALOR TOTAL DA NOTA\n\n19/12/2026\n\nPC-302\n\nR$ 11.160,00\n\nDESCRIÇÃO\n\nQTD\n\nUNITÁRIO\n\nTOTAL\n\nConcreto usinado FCK 25 (m3)\n\n24\n\n465,00\n\n11.160,00\n\nDOCUMENTO FICTÍCIO - SEM VALOR FISCAL\n\n\f","n3":""}, (nome) => nome.startsWith('TERMO') ? 'exemplos/termo-de-recebimento.pdf' : null).servicos);
+servidorDemo.instalar();
+const google = { script: { run: { withSuccessHandler: (ok) => ({ withFailureHandler: (erro) => new Proxy({}, { get: (_, f) => (...a) => setTimeout(() => {
+  let r; try { if (f === 'enviarNota') a[0].base64 = atob(a[0].base64); r = servidorDemo[f](...a); } catch (e) { return erro(e); }
+  ok(r === undefined ? null : JSON.parse(JSON.stringify(r)));
+}, f === 'enviarNota' ? 2300 : 350) }) }) } } };
+</script>
+<script>
+const TRACOS = {
+  camera: 'M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',
+  certo: 'M4 12.5l5 5L20 6.5', nao: 'M6 6l12 12M18 6L6 18', alerta: 'M12 3.5L2.5 20h19zM12 10v4.5M12 17.4v.1',
+  equipe: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 13l2 2 4-4', papel: 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7', abrir: 'M6 9l6 6 6-6',
+  lixo: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'
+};
+const $ = (s) => document.querySelector(s);
+const ic = (n) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'icone'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', TRACOS[n]); s.append(p); return s; };
+const el = (t, a, ...f) => { const e = document.createElement(t); Object.entries(a || {}).forEach(([k, v]) => k in e ? e[k] = v : e.setAttribute(k, v)); e.append(...f.filter(x => x != null)); return e; };
+const rs = (v) => v == null ? 'Não lido' : Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const srv = (f, ...a) => new Promise((ok, erro) => google.script.run.withSuccessHandler(ok).withFailureHandler(erro)[f](...a));
+const dias = (n) => n + (n === 1 ? ' dia' : ' dias');
+let perfil = null, aba = null, laudo = null, painel = false, obra = '', dados = null;
+
+const ocupado = (sim) => { document.body.classList.toggle('ocupado', sim); $('#tela').setAttribute('aria-busy', sim); };
+async function abrir() {
+  ocupado(true);
+  try {
+    if (painel) { const [p, x] = await Promise.all([dados || srv('abrirPortal', null), srv('abrirPainel')]); dados = p; topo(p); desenharPainel(x); }
+    else desenhar(await srv('abrirPortal', perfil));
+  } catch (e) { $('#tela').className = 'uma'; $('#tela').replaceChildren(el('section', {}, el('h2', {}, 'O portal não abriu'), el('p', {}, e.message), el('button', { className: 'termo', onclick: abrir }, 'Tentar de novo'))); }
+  finally { ocupado(false); }
+}
+
+function topo(d) {
+  const partes = [];
+  if (d.podeTrocar) partes.push(el('div', { className: 'telas', role: 'group' }, ...[['Portal', false], ['Painel executivo', true]].map(([t, v]) => {
+    const b = el('button', { type: 'button', onclick: () => { if (painel === v) return; painel = v; laudo = null; $('.telas').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); abrir(); } }, t);
+    b.setAttribute('aria-pressed', painel === v); return b;
+  })));
+  partes.push(painel ? el('p', { className: 'perfil ver' }, 'Visão da diretoria', el('i', { className: 'gira' }))
+    : d.podeTrocar ? el('div', { style: 'display:flex;align-items:center;gap:12px' }, el('label', { className: 'ver' }, 'Ver como', el('select', { onchange: (e) => { perfil = e.target.value; laudo = null; aba = null; abrir(); } }, ...d.perfis.map(p => el('option', { value: p, selected: p === d.perfil }, p))), ic('abrir')), el('i', { className: 'gira', style: 'margin-top:9px' }))
+    : el('p', { className: 'perfil ver' }, 'Perfil ' + d.perfil, el('i', { className: 'gira' })));
+  $('#quem').replaceChildren(...partes);
+}
+
+function desenhar(d) {
+  perfil = d.perfil;
+  dados = d; topo(d);
+
+  const esquerda = el('div', {}), registros = blocoRegistros(d);
+  esquerda.append(el('div', { id: 'envio', role: 'status' }, laudo ? verLaudo(laudo) : null, botaoEnvio(!!laudo)));
+  if (d.formulario) esquerda.append(el('a', { className: 'segunda', href: d.formulario, target: '_blank' }, ic('equipe'), 'Registrar presença da equipe'));
+  if (d.notas || d.certidoes) esquerda.append(blocoAtencao(d));
+  $('#tela').className = registros ? '' : 'uma';
+  $('#tela').replaceChildren(esquerda, ...(registros ? [registros] : []));
+}
+
+function botaoEnvio(outra) {
+  const campo = el('input', { type: 'file', accept: 'application/pdf,image/jpeg,image/png', onchange: () => campo.files[0] && enviar(campo.files[0]) });
+  return el('label', { className: 'acao', style: outra ? 'margin-top:10px' : '' }, ic('camera'), el('span', {}, el('b', {}, outra ? 'Enviar outra nota' : 'Enviar nota fiscal'), el('small', {}, 'Tire uma foto ou anexe o PDF')), campo);
+}
+
+async function enviar(arq) {
+  $('#envio').replaceChildren(el('div', { className: 'leitura' }, el('div', { className: 'folha' }), el('div', {}, el('b', {}, 'Lendo a nota'), el('p', { className: 'leve' }, 'Conferindo com cadastro, pedido e notas anteriores.'))));
+  try {
+    const base64 = await new Promise((ok, erro) => { const l = new FileReader(); l.onload = () => ok(l.result.split(',')[1]); l.onerror = () => erro(new Error('Não foi possível abrir o arquivo. Escolha de novo.')); l.readAsDataURL(arq); });
+    laudo = await srv('enviarNota', { base64, tipo: arq.type }); aba = 'Notas';
+    desenhar(await srv('abrirPortal', perfil));
+  } catch (e) { $('#envio').replaceChildren(botaoEnvio(false), el('p', { className: 'erro' }, e.message)); }
+}
+
+function verLaudo(n) {
+  const ok = n.status === 'Conferida';
+  return el('div', { className: 'laudo' + (ok ? '' : ' rev') },
+    el('div', { className: 'faixa' }, ic(ok ? 'certo' : 'alerta'), el('div', {}, el('b', {}, ok ? 'Nota conferida' : 'Nota para revisar'), ...n.motivos.map(m => el('span', {}, m)))),
+    el('div', { className: 'corpo' },
+      el('div', { className: 'valor' }, el('div', {}, el('b', {}, n.fornecedor), el('p', { className: 'leve' }, 'Nota ' + (n.numero || 'ilegível') + (n.pedido ? ', pedido ' + n.pedido : ''))), el('span', { className: 'num' }, rs(n.total))),
+      el('ul', { className: 'itens' }, ...n.itens.map(i => el('li', { className: i.ok ? '' : 'nao' }, ic(i.ok ? 'certo' : 'nao'), el('span', {}, i.item)))),
+      falar(n),
+      el('p', { className: 'arquivo' }, 'Arquivo salvo no Drive: ' + n.arquivo)));
+}
+
+function blocoAtencao(d) {
+  const itens = [
+    ...(d.notas || []).filter(n => n.status !== 'Conferida').map(n => ['Nota ' + (n.numero || 'ilegível') + ', ' + n.fornecedor, n.motivos, falar(n)]),
+    ...(d.certidoes || []).filter(c => c.situacao !== 'Em dia').sort((a, b) => a.dias - b.dias).map(c => [c.certidao + ', ' + c.fornecedor, prazo(c)])
+  ];
+  return el('section', { style: 'margin-top:26px' }, el('h2', {}, 'Precisa de atenção'),
+    itens.length ? el('ul', {}, ...itens.slice(0, 5).map(([a, b, c]) => el('li', { className: 'aviso' }, ic('alerta'), el('div', {}, el('b', {}, a), el('span', { className: 'leve' }, b), c))))
+      : el('p', { className: 'livre' }, ic('certo'), 'Nada pendente agora'));
+}
+const prazo = (c) => c.dias < 0 ? 'Vencida há ' + dias(-c.dias) : c.dias === 0 ? 'Vence hoje' : 'Vence em ' + dias(c.dias);
+const falar = (n) => n.status === 'Conferida' || !n.contato ? null : el('p', { className: 'falar' }, 'Fale com quem enviou: ', el('b', {}, n.contato));
+const selo = (ok, t) => el('span', { className: 'selo' + (ok ? '' : ' at') }, ic(ok ? 'certo' : 'alerta'), t);
+const par = (a, b) => el('div', { className: 'par' }, el('b', {}, a), b == null ? null : el('span', { className: 'num' }, b));
+
+function blocoRegistros(d) {
+  const partes = {};
+  if (d.notas) partes.Notas = [d.notas, 'Nenhuma nota ainda. Envie a primeira pelo botão amarelo.', n => el('li', {}, par(n.fornecedor, rs(n.total)),
+    el('p', { className: 'leve' }, 'Nota ' + (n.numero || 'ilegível') + (n.obra ? ', ' + n.obra : '')), selo(n.status === 'Conferida', n.status === 'Conferida' ? 'Conferida' : n.motivos), falar(n),
+    n.status !== 'Conferida' ? el('div', { className: 'acoes' }, d.acoes.includes('excluirNota') ? el('button', { className: 'termo fora', onclick: (e) => excluir(e.currentTarget, n) }, ic('lixo'), n.motivos.includes('já lançada') ? 'Excluir duplicada' : 'Excluir nota') : null) : el('div', {}, n.termo ? el('a', { className: 'termo', href: n.termo, target: '_blank' }, ic('papel'), 'Abrir termo de recebimento')
+      : d.acoes.includes('gerarTermo') ? el('button', { className: 'termo', onclick: (e) => termo(e.currentTarget, n.chave) }, ic('papel'), 'Gerar termo de recebimento') : null))];
+  if (d.certidoes) partes['Certidões'] = [d.certidoes, 'Nenhuma certidão cadastrada.', c => el('li', {}, par(c.certidao), el('p', { className: 'leve' }, c.fornecedor), selo(c.situacao === 'Em dia', prazo(c)))];
+  if (d.repasses) partes.Repasses = [d.repasses, 'Nenhuma presença registrada no período.', r => el('li', {}, par(r.nome, rs(r.repasse)), el('p', { className: 'leve' }, String(r.diarias).replace('.', ',') + ' diárias, com adiantamento descontado'))];
+  const nomes = Object.keys(partes);
+  if (!nomes.length) return null;
+  if (!partes[aba]) aba = nomes[0];
+  const corpo = el('div', { role: 'tabpanel' });
+  const mostrar = () => { const [itens, vazio, f] = partes[aba]; corpo.replaceChildren(itens.length ? el('ul', { className: 'lista' }, ...itens.map(f)) : el('p', { className: 'vazio' }, vazio)); botoes.forEach(b => b.setAttribute('aria-selected', b.textContent === aba)); };
+  const botoes = nomes.map(n => el('button', { type: 'button', role: 'tab', onclick: () => { aba = n; mostrar(); } }, n));
+  mostrar();
+  return el('section', {}, el('div', { className: 'abas', role: 'tablist' }, ...botoes), corpo);
+}
+
+async function termo(b, chave) {
+  b.disabled = true; b.replaceChildren(ic('papel'), 'Gerando o termo...');
+  try { await srv('gerarTermo', chave); desenhar(await srv('abrirPortal', perfil)); }
+  catch (e) { b.disabled = false; b.replaceChildren(ic('papel'), 'Tentar de novo'); b.after(el('p', { className: 'erro' }, e.message)); }
+}
+// Dois toques para excluir: o segundo confirma.
+async function excluir(b, n) {
+  if (!b.dataset.certeza) {
+    b.dataset.certeza = '1'; b.replaceChildren(ic('lixo'), 'Confirmar exclusão');
+    const c = el('button', { className: 'termo', onclick: () => { c.remove(); delete b.dataset.certeza; b.replaceChildren(ic('lixo'), 'Excluir nota'); } }, 'Manter');
+    b.after(c); return;
+  }
+  b.disabled = true; b.replaceChildren(ic('lixo'), 'Excluindo...'); b.nextSibling && b.nextSibling.remove(); ocupado(true);
+  try { await srv('excluirNota', n.link); laudo = null; await abrir(); }
+  catch (e) { ocupado(false); b.disabled = false; delete b.dataset.certeza; b.replaceChildren(ic('lixo'), 'Excluir nota'); b.after(el('p', { className: 'erro' }, e.message)); }
+}
+
+const mil = (v) => 'R$ ' + Math.round(v / 1000).toLocaleString('pt-BR') + ' mil';
+const inteiro = (v) => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+const soma = (l) => l.reduce((a, b) => a + b, 0);
+
+function desenharPainel(x) {
+  const so = (l) => l.filter(i => !obra || i.obra === obra), obras = so(x.obras), notas = so(x.notas);
+  const real = x.meses.map((_, i) => soma(obras.map(o => o.realizado[i]))), prev = x.meses.map((_, i) => soma(obras.map(o => o.previsto[i])));
+  const rev = notas.filter(n => n.status !== 'Conferida');
+  const num = (v, t) => el('div', {}, el('b', {}, v), el('p', {}, t));
+  const pend = [...rev.map(n => el('li', {}, par('Nota ' + (n.numero || 'ilegível') + ', ' + n.fornecedor, rs(n.total)), selo(false, n.motivos))),
+    ...x.certidoes.filter(c => c.situacao !== 'Em dia').sort((a, b) => a.dias - b.dias).map(c => el('li', {}, par(c.certidao), el('p', { className: 'leve' }, c.fornecedor), selo(false, prazo(c))))];
+  $('#tela').className = 'painel';
+  $('#tela').replaceChildren(
+    el('p', { className: 'previa' }, 'Prévia com dados fictícios. Na entrega, este painel é montado no Looker Studio, com os dados da sua planilha.'),
+    el('div', { className: 'filtro' }, el('label', { htmlFor: 'obra' }, 'Obra'), el('select', { id: 'obra', onchange: (e) => { obra = e.target.value; desenharPainel(x); $('#obra').focus(); } }, el('option', { value: '' }, 'Todas'), ...x.obras.map(o => el('option', { value: o.obra, selected: o.obra === obra }, o.obra))), el('span', { className: 'leve' }, 'Atualizado às ' + x.atualizado)),
+    el('section', { className: 'numeros' }, num(inteiro(real[5]), 'Compras do mês'), num(inteiro(prev[5] - real[5]), 'Ainda previsto no mês'), num(inteiro(soma(rev.map(n => n.total))), 'Em notas para revisar'), num(inteiro(soma(so(x.repasses).map(r => r.repasse))), 'Repasses da equipe')),
+    el('section', { className: 'bloco g7' }, el('h2', {}, 'Compras por mês'), el('div', { className: 'chave' }, el('span', {}, 'Realizado'), el('span', { className: 'meta' }, 'Previsto')), colunas(x.meses, real, prev),
+      el('details', {}, el('summary', {}, 'Ver em tabela'), el('table', {}, el('tr', {}, ...['Mês', 'Realizado', 'Previsto'].map(t => el('th', {}, t))), ...x.meses.map((m, i) => el('tr', {}, el('td', {}, m), el('td', {}, inteiro(real[i])), el('td', {}, inteiro(prev[i]))))))),
+    el('section', { className: 'bloco g5' }, el('h2', {}, 'Orçamento usado por obra'), ...obras.map(o => { const g = soma(o.realizado), p = g / o.orcamento * 100;
+      return el('div', { className: 'barra' }, par(o.obra, Math.round(p) + '%'), el('div', { className: 'trilho' }, el('i', { style: 'width:' + Math.min(100, p) + '%' })), el('p', { className: 'leve', style: 'margin-top:4px' }, mil(g) + ' de ' + mil(o.orcamento))); })),
+    el('section', { className: 'bloco' }, el('h2', {}, 'Pendências'), pend.length ? el('ul', { className: 'lista' }, ...pend) : el('p', { className: 'livre', style: 'margin-top:8px' }, ic('certo'), 'Nada pendente agora')));
+}
+
+function colunas(meses, real, prev) {
+  const NS = 'http://www.w3.org/2000/svg', L = 560, A = 224, base = 190, topoY = 24, max = Math.max(...real, ...prev), passo = L / meses.length, larg = 46;
+  const n = (t, a, ...f) => { const e = document.createElementNS(NS, t); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); e.append(...f); return e; };
+  const y = (v) => base - v / max * (base - topoY), caixa = el('div', { className: 'grafico' }), dica = el('div', { className: 'dica', hidden: true });
+  const svg = n('svg', { viewBox: `0 0 ${L} ${A}`, role: 'group', 'aria-label': 'Compras realizadas e previstas por mês' }, n('line', { x1: 0, x2: L, y1: base, y2: base, stroke: '#CDD3DD' }));
+  meses.forEach((m, i) => {
+    const c = passo * i + passo / 2, h = base - y(real[i]), x0 = c - larg / 2;
+    const g = n('g', { tabindex: 0, role: 'img', 'aria-label': `${m}: realizado ${inteiro(real[i])}, previsto ${inteiro(prev[i])}` },
+      n('rect', { class: 'alvo', x: passo * i, y: 0, width: passo, height: base }),
+      n('path', { d: `M${x0} ${base}v${-(h - 4)}q0-4 4-4h${larg - 8}q4 0 4 4v${h - 4}z`, fill: '#1B45C4' }),
+      n('line', { x1: x0 - 9, x2: x0 + larg + 9, y1: y(prev[i]), y2: y(prev[i]), stroke: '#fff', 'stroke-width': 7 }), n('line', { x1: x0 - 9, x2: x0 + larg + 9, y1: y(prev[i]), y2: y(prev[i]), stroke: '#101C3A', 'stroke-width': 3 }),
+      n('text', { x: c, y: base + 24, 'text-anchor': 'middle' }, m));
+    if (i === meses.length - 1) g.append(n('text', { class: 'rot', x: c, y: (y(real[i]) - y(prev[i]) > 34 ? y(real[i]) : Math.min(y(real[i]), y(prev[i]))) - 9, 'text-anchor': 'middle' }, mil(real[i])));
+    const ver = () => { dica.replaceChildren(el('b', {}, m), el('br'), 'Realizado ' + inteiro(real[i]), el('br'), 'Previsto ' + inteiro(prev[i])); dica.style.left = Math.min(80, Math.max(20, c / L * 100)) + '%'; dica.hidden = false; };
+    g.addEventListener('pointerenter', ver); g.addEventListener('focus', ver); g.addEventListener('pointerleave', () => dica.hidden = true); g.addEventListener('blur', () => dica.hidden = true);
+    svg.append(g);
+  });
+  caixa.append(svg, dica); return caixa;
+}
+abrir();
+</script>
+<style>
+.atalhos{background:#101C3A;color:#fff;padding:13px 16px 15px}
+.atalhos .dentro{max-width:1080px;margin:0 auto}
+.atalhos p{font-size:15px;line-height:1.35;margin-bottom:10px}
+.atalhos b{font-weight:600}
+.atalhos .botoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.atalhos button{min-height:46px;padding:7px 10px;border:1px solid rgba(255,255,255,.45);border-radius:4px;background:transparent;color:#fff;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer}
+.atalhos button:hover{background:rgba(255,255,255,.12)}
+.atalhos button.envio{background:var(--sinal);border-color:var(--sinal);color:var(--tinta)}
+.atalhos button.envio:hover{background:#FFDA52}
+.atalhos :focus-visible{outline-color:#fff}
+.ocupado .atalhos button{opacity:.6;pointer-events:none}
+@media(min-width:820px){.atalhos{position:sticky;top:0;z-index:5;padding:11px 28px}.atalhos p{margin-bottom:8px}.atalhos .botoes{grid-template-columns:repeat(6,1fr)}}
+dialog{border:0;border-radius:8px;padding:22px;width:min(560px,calc(100vw - 28px));color:var(--tinta);max-height:calc(100dvh - 28px);overflow:auto}
+dialog::backdrop{background:rgba(16,28,58,.65)}
+dialog h2{margin-bottom:4px}
+.opcoes{display:grid;gap:10px;margin:16px 0}
+.opcoes button{display:flex;align-items:center;gap:15px;text-align:left;background:#fff;border:2px solid var(--traco);border-radius:6px;padding:10px;cursor:pointer}
+.opcoes button:hover{border-color:var(--planta);background:#F1F4FD}
+.opcoes img{width:62px;height:78px;object-fit:cover;object-position:top;border:1px solid var(--traco)}
+.opcoes b{display:block;font-weight:600}
+.campo{display:grid;gap:5px;margin-top:13px;font-weight:600}
+.campo select,.campo input{font:inherit;font-weight:400;min-height:46px;border:1px solid #9AA5B8;border-radius:4px;padding:0 11px;background:#fff;color:inherit;width:100%}
+.rodape-dialogo{display:flex;gap:18px;align-items:center;margin-top:18px}
+.principal{background:var(--planta);color:#fff;border:0;border-radius:6px;min-height:48px;padding:0 20px;font-weight:600;cursor:pointer}
+.fechar{background:none;border:0;color:var(--planta);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;cursor:pointer}
+</style>
+<dialog id="escolha" aria-labelledby="te"><h2 id="te">Escolha uma nota de exemplo</h2><p class="leve">No sistema real, aqui abre a câmera ou o seletor de arquivos.</p>
+  <div class="opcoes">
+    <button data-nota="n1"><img src="demo/nota-1.jpg" alt=""><span><b>Nota da Aço Forte</b><span class="leve">PDF</span></span></button>
+    <button data-nota="n2"><img src="demo/nota-2.jpg" alt=""><span><b>Nota da Concreto Vale</b><span class="leve">Foto torta e com sombra</span></span></button>
+    <button data-nota="n3"><img src="demo/nota-3.jpg" alt=""><span><b>Foto borrada</b><span class="leve">Para ver o que acontece quando não dá para ler</span></span></button>
+  </div><button class="fechar" value="x">Cancelar</button></dialog>
+<dialog id="presenca" aria-labelledby="tp"><form method="dialog"><h2 id="tp">Presença no campo</h2><p class="leve">No sistema real, este é um Google Forms.</p>
+  <label class="campo">Data<input type="date" id="pData" required></label>
+  <label class="campo">Colaborador<select id="pNome"><option>Bruno Lima</option><option>Carla Dias</option><option>Diego Rocha</option></select></label>
+  <label class="campo">Presença<select id="pTipo"><option>Integral</option><option>Meio período</option><option>Falta</option></select></label>
+  <div class="rodape-dialogo"><button class="principal" type="submit">Enviar presença</button><button class="fechar" type="button">Cancelar</button></div></form></dialog>
+<script>
+(() => {
+  const q = (s) => document.querySelector(s);
+  const mostrar = () => q('.topo').scrollIntoView({ behavior: 'smooth' });
+  const simular = async (nota) => {
+    if (painel || !dados.acoes.includes('verNotas')) { painel = false; perfil = 'Diretoria'; laudo = null; await abrir(); }
+    mostrar(); ocupado(true);
+    await enviar(new File([nota], 'nota', { type: nota === 'n1' ? 'application/pdf' : 'image/jpeg' })); ocupado(false);
+  };
+  const visao = (p) => { painel = p === 'painel'; if (!painel) perfil = p; laudo = null; aba = null; mostrar(); abrir(); };
+  document.addEventListener('click', (e) => {
+    const v = e.target.closest('[data-visao]'); if (v) { visao(v.dataset.visao); return; }
+    if (e.target.closest('.acao')) { e.preventDefault(); q('#escolha').showModal(); return; }
+    if (e.target.closest('.segunda')) { e.preventDefault(); const d = new Date(); q('#pData').value = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); q('#presenca').showModal(); return; }
+    const f = e.target.closest('.fechar'); if (f) { f.closest('dialog').close(); return; }
+    const n = e.target.closest('[data-nota]');
+    if (n) { if (q('#escolha').open) q('#escolha').close(); simular(n.dataset.nota); }
+  }, true);
+  q('#presenca form').addEventListener('submit', async () => {
+    const r = { 'Data': q('#pData').value, 'Colaborador': q('#pNome').value, 'Presença': q('#pTipo').value };
+    servidorDemo.aoEnviarPresenca({ response: { getItemResponses: () => Object.keys(r).map(k => ({ getItem: () => ({ getTitle: () => k }), getResponse: () => r[k] })) } });
+    aba = 'Repasses'; await abrir(); q('.abas') && q('.abas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+})();
+</script>
+</body>
+</html>
