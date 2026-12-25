@@ -9,6 +9,7 @@
 .atalhos small{display:block;font-size:14px;font-weight:400;margin-top:2px}
 .atalhos button.envio{background:var(--sinal);border-color:var(--sinal);color:var(--tinta)}
 .atalhos button.envio:hover{background:#FFDA52}
+.atalhos button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--planta)}
 .atalhos :focus-visible{outline-color:#fff}
 .ocupado .atalhos button{opacity:.6;pointer-events:none}
 @media(min-width:820px){.atalhos{position:sticky;top:0;z-index:5;padding:11px 28px}.atalhos p{margin-bottom:8px}.atalhos .botoes{grid-template-columns:repeat(6,1fr)}}
@@ -38,14 +39,17 @@ dialog h2{margin-bottom:4px}
   <label class="campo">Presença<select id="pTipo"><option>Integral</option><option>Meio período</option><option>Falta</option></select></label>
   <div class="rodape-dialogo"><button class="principal" type="submit">Enviar presença</button><button class="fechar" type="button">Cancelar</button></div></form></dialog>
 <script>
+window.trocaNoTopo = true;
 (() => {
   const q = (s) => document.querySelector(s);
+  const topoOriginal = topo;
+  window.topo = (d) => { topoOriginal(d); const v = painel ? 'painel' : d.perfil; document.querySelectorAll('[data-visao]').forEach(b => b.setAttribute('aria-pressed', b.dataset.visao === v)); };
   const mostrar = () => q('.topo').scrollIntoView({ behavior: 'smooth' });
   const simular = async (nota) => {
     // Cada simulação tem sempre o mesmo resultado: tira a cópia anterior da nota antes de enviar de novo.
     const linhas = servicosDemo.abas.Notas.a.d, alvo = { n1: 1042, n2: 877, n3: '' }[nota];
     for (let i = linhas.length - 1; i > 0; i--) if (linhas[i][1] === alvo) linhas.splice(i, 1);
-    if (painel || !dados.acoes.includes('enviarNota')) { painel = false; perfil = 'Campo'; laudo = null; await abrir(); }
+    if (painel || perfil !== 'Campo') { painel = false; perfil = 'Campo'; laudo = null; await abrir(); }
     mostrar(); ocupado(true);
     await enviar(new File([nota], 'nota', { type: nota === 'n1' ? 'application/pdf' : 'image/jpeg' })); ocupado(false);
   };
