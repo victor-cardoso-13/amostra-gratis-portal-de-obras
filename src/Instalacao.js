@@ -6,7 +6,8 @@ var CONFIG = {
   empresa: 'Construtora Horizonte (fictícia)',
   cnpj: '99999001000159',
   avisoCertidaoDias: 30,
-  // Na demonstração não envia nada. Para alertar por e-mail, ver README.
+  // Endereço fictício exibido na demonstração. Deixe vazio no uso real: aparece o e-mail de quem enviou a nota.
+  contatoDemonstracao: 'joao-exemplo@horizonte.com.br',
   obras: ['Residencial Aurora', 'Galpão Leste']
 };
 

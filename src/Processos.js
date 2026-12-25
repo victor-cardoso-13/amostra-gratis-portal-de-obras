@@ -23,7 +23,7 @@ function processarNota_(blob, usuario) {
     gravar_('Notas', [[agora_(), nota.numero || '', fornecedor, nota.emissao || '', nota.total == null ? '' : nota.total, nota.pedido || '',
       (pedidos[nota.pedido] || {}).obra || '', r.status, r.motivos.join('; '), nome, arquivo.getUrl(), nota.chave || '', usuario, '']]);
     if (r.status === 'Revisar') gravar_('Alertas', [[agora_(), 'Nota fiscal', 'NF ' + (nota.numero || 'ilegível') + ': ' + r.motivos.join('; ')]]);
-    return { numero: nota.numero, fornecedor: fornecedor, total: nota.total, emissao: nota.emissao, pedido: nota.pedido, status: r.status, motivos: r.motivos, itens: r.itens, arquivo: nome };
+    return { numero: nota.numero, fornecedor: fornecedor, total: nota.total, emissao: nota.emissao, pedido: nota.pedido, status: r.status, motivos: r.motivos, itens: r.itens, contato: usuario, arquivo: nome };
   });
 }
 

@@ -23,7 +23,7 @@ function abrirPortal(verComo) {
   var r = { empresa: CONFIG.empresa, nome: u.nome, perfil: perfil, podeTrocar: pode(u.perfil, 'trocarPerfil'), perfis: Object.keys(PERMISSOES), acoes: PERMISSOES[perfil] };
   if (pode(perfil, 'presenca')) r.formulario = PropertiesService.getScriptProperties().getProperty('FORMULARIO');
   if (pode(perfil, 'verNotas')) r.notas = ler_('Notas').reverse().slice(0, 30).map(function (n) {
-    return { numero: n.numero, fornecedor: n.fornecedor, total: n.total === '' ? null : n.total, obra: n.obra, status: n.status, motivos: n.motivos, link: n.link, chave: n.chave, termo: n.termo };
+    return { numero: n.numero, fornecedor: n.fornecedor, total: n.total === '' ? null : n.total, obra: n.obra, status: n.status, motivos: n.motivos, link: n.link, chave: n.chave, termo: n.termo, contato: String(n.enviada_por).indexOf('@') > 0 ? n.enviada_por : CONFIG.contatoDemonstracao };
   });
   if (pode(perfil, 'verCertidoes')) r.certidoes = ler_('Certidoes').map(function (c) { return { fornecedor: c.fornecedor, certidao: c.certidao, dias: c.dias, situacao: c.situacao }; });
   if (pode(perfil, 'verRepasses')) r.repasses = ler_('Repasses').map(function (x) { return { nome: x.nome, diarias: x.diarias, repasse: x.repasse }; });
@@ -34,7 +34,7 @@ function enviarNota(arquivo) {
   var u = exigir_('enviarNota');
   if (!arquivo || !arquivo.base64) throw new Error('Nenhum arquivo recebido.');
   if (arquivo.base64.length > 14e6) throw new Error('O arquivo passa de 10 MB.');
-  return processarNota_(Utilities.newBlob(Utilities.base64Decode(arquivo.base64), arquivo.tipo, 'nota'), u.nome);
+  return processarNota_(Utilities.newBlob(Utilities.base64Decode(arquivo.base64), arquivo.tipo, 'nota'), CONFIG.contatoDemonstracao || u.email);
 }
 
 function gerarTermo(chave) { return criarTermo_(chave, exigir_('gerarTermo').nome); }

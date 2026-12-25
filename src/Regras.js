@@ -107,9 +107,6 @@ function extrairNota(textoOriginal) {
  * Nunca corrige sozinha: o que não bate vira motivo de revisão para uma pessoa.
  */
 function validarNota(nota, ctx) {
-  if (!nota.chave && nota.total == null) {
-    return { status: 'Revisar', motivos: ['Não foi possível ler. Envie o PDF ou uma foto mais nítida'], itens: [{ item: 'Leitura do documento', ok: false }] };
-  }
   var motivos = [], itens = [];
   var conferir = function (item, problemas) {
     problemas = problemas.filter(Boolean);
