@@ -13,7 +13,7 @@ test('nota certa é conferida', () => { const v = R.validarNota(ler('nota-1-ok')
 test('valor diferente do pedido vai para revisão', () => assert.deepStrictEqual(R.validarNota(ler('nota-2-valor-diferente'), ctx()).motivos, ['Valor R$ 360,00 acima do pedido']));
 test('nota de outro CNPJ vai para revisão', () => assert.deepStrictEqual(R.validarNota(ler('nota-3-outro-cnpj'), ctx()).motivos, ['Nota emitida para outro CNPJ']));
 test('nota repetida vai para revisão', () => { const n = ler('nota-1-ok'); assert.deepStrictEqual(R.validarNota(n, ctx({ chavesLancadas: [n.chave] })).motivos, ['Nota já lançada']); });
-test('texto ilegível nunca é conferido', () => { const v = R.validarNota(R.extrairNota('foto borrada 123'), ctx()); assert.equal(v.status, 'Revisar'); assert.match(v.motivos[0], /Não foi possível ler/); assert.equal(v.motivos.length, 1); });
+test('texto ilegível nunca é conferido', () => { const v = R.validarNota(R.extrairNota('foto borrada 123'), ctx()); assert.equal(v.status, 'Revisar'); assert.deepStrictEqual(v.motivos, ['Chave de acesso não foi lida', 'Data de emissão não foi lida', 'Valor total não foi lido', 'CNPJ do fornecedor inválido', 'Nota emitida para outro CNPJ', 'Pedido de compra não encontrado']); });
 test('um dígito errado do OCR derruba a chave', () => { const c = esp.notas[0].chave; assert.ok(R.chaveValida(c)); assert.ok(!R.chaveValida(c.slice(0, 30) + ((+c[30] + 1) % 10) + c.slice(31))); });
 test('CNPJ', () => { assert.ok(R.cnpjValido('99.999.001/0001-59')); assert.ok(!R.cnpjValido('99.999.001/0001-58')); assert.ok(!R.cnpjValido('00000000000000')); });
 test('datas impossíveis são recusadas', () => { assert.equal(R.lerData('31/02/2026'), null); assert.equal(R.lerData('29/02/2028'), '2028-02-29'); });

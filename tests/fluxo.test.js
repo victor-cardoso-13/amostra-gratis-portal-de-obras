@@ -7,8 +7,9 @@ test('envio, arquivamento, repetição e termo', () => {
   assert.equal(c.enviarNota(pdf('n1')).status, 'Conferida');
   assert.equal(c.enviarNota(pdf('n1')).motivos[0], 'Nota já lançada');
   assert.equal(c.enviarNota(pdf('n2')).status, 'Revisar');
-  assert.equal(c.enviarNota(pdf('ruim')).status, 'Revisar');
-  assert.deepStrictEqual(arquivos.map(a => a.pasta[0]), ['2', '1', '1', '1']);
+  const ruim = c.enviarNota(pdf('ruim')); assert.equal(ruim.status, 'Revisar'); assert.equal(ruim.contato, 'joao-exemplo@horizonte.com.br');
+  c.CONFIG.contatoDemonstracao = ''; assert.equal(c.enviarNota(pdf('ruim')).contato, 'dono@exemplo.com');
+  assert.deepStrictEqual(arquivos.map(a => a.pasta[0]), ['2', '1', '1', '1', '1']);
   const p = c.abrirPortal(); const n = p.notas.find(x => x.status === 'Conferida');
   assert.equal(c.gerarTermo(n.chave), c.gerarTermo(n.chave));
   assert.equal(arquivos.filter(a => a.nome.startsWith('TERMO')).length, 1);
